@@ -69,8 +69,8 @@ const SiteFooter = () => {
       <div className="site-footer__bottom">
         <p>© {new Date().getFullYear()} Roamly. {text.copyright}</p>
         <div className="site-footer__bottom-links">
-          <span>{text.privacy}</span>
-          <span>{text.imprint}</span>
+          <Link to="/privacy">{text.privacy}</Link>
+          <Link to="/imprint">{text.imprint}</Link>
         </div>
       </div>
     </footer>

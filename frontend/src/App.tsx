@@ -16,6 +16,8 @@ import ProductDetailPage from './pages/Products/ProductDetailPage';
 import ProductsPage from './pages/Products/ProductsPage';
 import RegisterPage from './pages/Register/RegisterPage';
 import WishlistPage from './pages/Wishlist/WishlistPage';
+import PrivacyPage from './pages/Privacy/PrivacyPage';
+import ImprintPage from './pages/Imprint/ImprintPage';
 
 function App() {
   return (
@@ -36,6 +38,8 @@ function App() {
               <Route path="/account" element={<AccountPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contacts" element={<ContactsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/imprint" element={<ImprintPage />} />
             </Route>
 
             {/* Auth & utility pages — no footer */}
