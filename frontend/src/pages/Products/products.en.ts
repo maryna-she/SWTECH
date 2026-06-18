@@ -43,6 +43,8 @@ export interface ProductText {
   trustShipping: string;
   trustReturns: string;
   trustWarranty: string;
+  sizeLabel: string;
+  sizeRequired: string;
   reviewsTitle: string;
   reviewsCount: (n: number) => string;
   reviewsEmpty: string;
@@ -54,10 +56,22 @@ export interface ProductText {
   reviewSubmit: string;
   reviewThanks: string;
   reviewRatingLabel: string;
+  reviewLoginPrompt: string;
+  reviewTitleLabel: string;
+  reviewTitlePlaceholder: string;
+  reviewPhotosLabel: string;
+  reviewPhotosHint: string;
+  reviewEdit: string;
+  reviewDelete: string;
+  reviewDeleteConfirm: string;
+  reviewDeleteCancel: string;
+  reviewSaveEdit: string;
   categories: {
     hiking: string;
     camping: string;
     surfing: string;
+    clothing: string;
+    footwear: string;
   };
 }
 
@@ -106,6 +120,8 @@ export const productsEn: ProductText = {
   trustShipping: 'Free shipping on orders over 80 EUR',
   trustReturns: 'Free returns within 30 days',
   trustWarranty: '2-year warranty on all products',
+  sizeLabel: 'Size',
+  sizeRequired: 'Please select a size',
   reviewsTitle: 'Customer reviews',
   reviewsCount: (n) => `${n} ${n === 1 ? 'review' : 'reviews'}`,
   reviewsEmpty: 'No reviews yet — be the first!',
@@ -117,9 +133,21 @@ export const productsEn: ProductText = {
   reviewSubmit: 'Submit review',
   reviewThanks: 'Thank you for your review!',
   reviewRatingLabel: 'Your rating',
+  reviewLoginPrompt: 'Log in to write a review',
+  reviewTitleLabel: 'Add a headline',
+  reviewTitlePlaceholder: 'Summarise your experience in one sentence',
+  reviewPhotosLabel: 'Add photos',
+  reviewPhotosHint: 'Up to 5 photos',
+  reviewEdit: 'Edit',
+  reviewDelete: 'Delete',
+  reviewDeleteConfirm: 'Delete this review?',
+  reviewDeleteCancel: 'Cancel',
+  reviewSaveEdit: 'Save changes',
   categories: {
     hiking: 'Hiking',
     camping: 'Camping',
     surfing: 'Surfing',
+    clothing: 'Clothing',
+    footwear: 'Footwear',
   },
 };

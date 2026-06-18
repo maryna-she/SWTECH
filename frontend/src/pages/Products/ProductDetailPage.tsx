@@ -12,6 +12,7 @@ import ProductReviews from './ProductReviews';
 import { productsDe } from './products.de';
 import { productsEn } from './products.en';
 import { useProductCatalog } from './useProductCatalog';
+import { loadReviews, type Review } from './reviewsData';
 import './ProductDetailPage.css';
 
 const HeartIcon = ({ filled }: { filled: boolean }) => (
@@ -54,6 +55,11 @@ const ProductDetailPage = () => {
   const { addItem } = useCart();
   const { toggleItem, isInWishlist } = useWishlist();
   const [qty, setQty] = useState(1);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [sizeError, setSizeError] = useState(false);
+  const [reviewList, setReviewList] = useState<Review[]>(() =>
+    productId ? loadReviews(productId) : []
+  );
 
   if (!product && !isLoading) {
     return (
@@ -73,11 +79,24 @@ const ProductDetailPage = () => {
 
   const saved = isInWishlist(product.id);
   const related = products
-    .filter((p) => p.category === product.category && p.id !== product.id)
+    .filter((p) => p.id !== product.id && p.categories.some((c) => product.categories.includes(c)))
     .slice(0, 3);
-  const starFillWidth = `${(parseFloat(product.rating) / 5) * 100}%`;
+
+  const hasReviews = reviewList.length > 0;
+  const avgRating = hasReviews
+    ? reviewList.reduce((s, r) => s + r.rating, 0) / reviewList.length
+    : 0;
+  const avgDisplay = hasReviews ? avgRating.toFixed(1) : '0.0';
+  const starFillWidth = `${(avgRating / 5) * 100}%`;
+
+  const handleNewReview = (review: Review) => setReviewList((prev) => [...prev, review]);
 
   const handleAddToCart = () => {
+    if (product.sizes && !selectedSize) {
+      setSizeError(true);
+      return;
+    }
+    setSizeError(false);
     for (let i = 0; i < qty; i++) addItem(product.id);
   };
 
@@ -104,8 +123,8 @@ const ProductDetailPage = () => {
             <nav className="pd-breadcrumb" aria-label="Breadcrumb">
               <Link to="/products">{text.allProducts}</Link>
               <span aria-hidden="true">›</span>
-              <Link to={`/products?category=${product.category}`}>
-                {text.categories[product.category]}
+              <Link to={`/products?category=${product.categories[0]}`}>
+                {text.categories[product.categories[0]]}
               </Link>
               <span aria-hidden="true">›</span>
               <span aria-current="page">{product.title[language]}</span>
@@ -117,12 +136,13 @@ const ProductDetailPage = () => {
             <div className="pd-price">{product.price}</div>
 
             {/* Star rating — links to reviews section */}
-            <a href="#reviews" className="pd-rating-row" aria-label="See all reviews">
+            <a href="#reviews" className="pd-rating-row" aria-label={hasReviews ? 'See all reviews' : 'Write a review'}>
               <span className="pd-stars" aria-hidden="true">
                 <span className="pd-stars__bg">★★★★★</span>
                 <span className="pd-stars__fill" style={{ width: starFillWidth }}>★★★★★</span>
               </span>
-              <span className="pd-rating-num">{product.rating}</span>
+              <span className="pd-rating-num">{avgDisplay}</span>
+              {!hasReviews && <span className="pd-rating-cta">{text.writeReviewTitle}</span>}
             </a>
 
             <hr className="pd-divider" />
@@ -131,6 +151,32 @@ const ProductDetailPage = () => {
             <p className="pd-description">{product.description[language]}</p>
 
             <hr className="pd-divider" />
+
+            {/* Size selector */}
+            {product.sizes && (
+              <>
+                <div className="pd-size-section">
+                  <div className="pd-size-header">
+                    <span className="pd-size-label">{text.sizeLabel}</span>
+                    {sizeError && <span className="pd-size-error">{text.sizeRequired}</span>}
+                  </div>
+                  <div className="pd-size-grid">
+                    {product.sizes.map((size) => (
+                      <button
+                        key={size}
+                        type="button"
+                        className={`pd-size-btn${selectedSize === size ? ' is-active' : ''}${sizeError && !selectedSize ? ' has-error' : ''}`}
+                        onClick={() => { setSelectedSize(size); setSizeError(false); }}
+                        aria-pressed={selectedSize === size}
+                      >
+                        {size}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <hr className="pd-divider" />
+              </>
+            )}
 
             {/* Quantity selector */}
             <div className="pd-qty-row">
@@ -215,7 +261,7 @@ const ProductDetailPage = () => {
         </div>
 
         {/* ── Reviews ── */}
-        <ProductReviews productId={product.id} text={text} />
+        <ProductReviews productId={product.id} text={text} onNewReview={handleNewReview} />
 
         {/* ── Related products ── */}
         {related.length > 0 && (

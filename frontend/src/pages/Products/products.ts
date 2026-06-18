@@ -1,8 +1,9 @@
-export type ProductCategory = 'hiking' | 'camping' | 'surfing';
+export type ProductCategory = 'hiking' | 'camping' | 'surfing' | 'clothing' | 'footwear';
 
 export interface Product {
   id: string;
-  category: ProductCategory;
+  categories: ProductCategory[];
+  sizes?: string[];
   price: string;
   rating: string;
   accent: string;
@@ -29,7 +30,7 @@ export const products: Product[] = [
   /* ── Hiking ─────────────────────────────── */
   {
     id: 'trailhead-pack-38',
-    category: 'hiking',
+    categories: ['hiking'],
     price: '129 EUR',
     rating: '4.8',
     accent: '#2f6f4f',
@@ -57,7 +58,8 @@ export const products: Product[] = [
   },
   {
     id: 'peak-shell-jacket',
-    category: 'hiking',
+    categories: ['hiking', 'clothing'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     price: '219 EUR',
     rating: '4.9',
     accent: '#466b52',
@@ -85,7 +87,8 @@ export const products: Product[] = [
   },
   {
     id: 'merino-150-base',
-    category: 'hiking',
+    categories: ['hiking', 'clothing'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     price: '79 EUR',
     rating: '4.7',
     accent: '#5a7a60',
@@ -113,7 +116,8 @@ export const products: Product[] = [
   },
   {
     id: 'granite-trail-shoes',
-    category: 'hiking',
+    categories: ['hiking', 'footwear'],
+    sizes: ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45'],
     price: '149 EUR',
     rating: '4.8',
     accent: '#3c6645',
@@ -141,7 +145,7 @@ export const products: Product[] = [
   },
   {
     id: 'carbon-trek-poles',
-    category: 'hiking',
+    categories: ['hiking'],
     price: '119 EUR',
     rating: '4.7',
     accent: '#2e5e40',
@@ -171,7 +175,7 @@ export const products: Product[] = [
   /* ── Camping ────────────────────────────── */
   {
     id: 'ultralight-tent-2p',
-    category: 'camping',
+    categories: ['camping'],
     price: '349 EUR',
     rating: '4.9',
     accent: '#c06b2f',
@@ -199,7 +203,7 @@ export const products: Product[] = [
   },
   {
     id: 'sleeping-bag-minus5',
-    category: 'camping',
+    categories: ['camping'],
     price: '189 EUR',
     rating: '4.8',
     accent: '#b85e2a',
@@ -227,7 +231,7 @@ export const products: Product[] = [
   },
   {
     id: 'jetboil-stove-kit',
-    category: 'camping',
+    categories: ['camping'],
     price: '99 EUR',
     rating: '4.8',
     accent: '#cc7733',
@@ -255,7 +259,7 @@ export const products: Product[] = [
   },
   {
     id: 'helinox-chair-one',
-    category: 'camping',
+    categories: ['camping'],
     price: '139 EUR',
     rating: '4.7',
     accent: '#d4902e',
@@ -283,7 +287,7 @@ export const products: Product[] = [
   },
   {
     id: 'trail-water-filter',
-    category: 'camping',
+    categories: ['camping'],
     price: '69 EUR',
     rating: '4.9',
     accent: '#bf6020',
@@ -313,7 +317,7 @@ export const products: Product[] = [
   /* ── Surfing ────────────────────────────── */
   {
     id: 'funshape-62',
-    category: 'surfing',
+    categories: ['surfing'],
     price: '489 EUR',
     rating: '4.8',
     accent: '#2a7a8a',
@@ -341,7 +345,8 @@ export const products: Product[] = [
   },
   {
     id: 'steamer-43-wetsuit',
-    category: 'surfing',
+    categories: ['surfing', 'clothing'],
+    sizes: ['XS', 'S', 'M', 'L', 'XL'],
     price: '259 EUR',
     rating: '4.9',
     accent: '#1d6070',
@@ -369,7 +374,7 @@ export const products: Product[] = [
   },
   {
     id: 'classic-longboard-9',
-    category: 'surfing',
+    categories: ['surfing'],
     price: '699 EUR',
     rating: '4.7',
     accent: '#35828f',
@@ -397,7 +402,7 @@ export const products: Product[] = [
   },
   {
     id: 'surf-dry-backpack',
-    category: 'surfing',
+    categories: ['surfing'],
     price: '89 EUR',
     rating: '4.7',
     accent: '#246878',
@@ -425,7 +430,7 @@ export const products: Product[] = [
   },
   {
     id: 'surf-leash-pro',
-    category: 'surfing',
+    categories: ['surfing'],
     price: '39 EUR',
     rating: '4.6',
     accent: '#2e7282',

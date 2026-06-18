@@ -5,6 +5,7 @@ import type { Language } from '../../context/useLanguage';
 import type { Product } from './products';
 import type { ProductText } from './products.en';
 import ProductVisual from './ProductVisual';
+import { loadReviews } from './reviewsData';
 
 interface ProductCardProps {
   text: ProductText;
@@ -31,16 +32,26 @@ const ProductCard = ({ text, language, product }: ProductCardProps) => {
   const { toggleItem, isInWishlist } = useWishlist();
   const saved = isInWishlist(product.id);
 
+  const reviews = loadReviews(product.id);
+  const hasReviews = reviews.length > 0;
+  const avgRating = hasReviews
+    ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
+    : null;
+
   return (
     <article className="product-card">
       <Link to={`/products/${product.id}`} className="product-card__visual" tabIndex={-1} aria-hidden="true">
         <ProductVisual product={product} />
-        <span className="product-card__cat-badge">{text.categories[product.category]}</span>
+        <span className="product-card__cat-badge">
+          {product.categories.map((c) => text.categories[c]).join(' · ')}
+        </span>
         <span className="product-card__view-hint">{text.viewProduct} →</span>
       </Link>
       <div className="product-card__body">
         <div className="product-card__meta">
-          <span className="product-card__rating">★ {product.rating}</span>
+          <span className={`product-card__rating${!hasReviews ? ' product-card__rating--empty' : ''}`}>
+            ★ {avgRating ?? '—'}
+          </span>
           <button
             type="button"
             className={`product-card__wishlist-btn${saved ? ' is-saved' : ''}`}

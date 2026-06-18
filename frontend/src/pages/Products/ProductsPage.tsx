@@ -38,9 +38,11 @@ const ProductsPage = () => {
   const collectionCounts = useMemo(
     () => ({
       all: products.length,
-      hiking: products.filter((p) => p.category === 'hiking').length,
-      camping: products.filter((p) => p.category === 'camping').length,
-      surfing: products.filter((p) => p.category === 'surfing').length,
+      hiking: products.filter((p) => p.categories.includes('hiking')).length,
+      camping: products.filter((p) => p.categories.includes('camping')).length,
+      surfing: products.filter((p) => p.categories.includes('surfing')).length,
+      clothing: products.filter((p) => p.categories.includes('clothing')).length,
+      footwear: products.filter((p) => p.categories.includes('footwear')).length,
     }),
     [products],
   );
