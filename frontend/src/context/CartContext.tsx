@@ -47,9 +47,14 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
     getCart(userId)
       .then((backendItems) => {
-        if (isMounted) {
-          saveItems(backendItems);
+        if (!isMounted) return;
+        // If backend cart is empty but local cart has items, keep the local cart
+        // (happens when user added items as guest before logging in)
+        if (backendItems.length === 0) {
+          const localItems = readStoredCart();
+          if (localItems.length > 0) return;
         }
+        saveItems(backendItems);
       })
       .catch(() => {
         if (isMounted) {
@@ -62,14 +67,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [isAuthenticated, saveItems, userId]);
 
-  const addItem = useCallback((productId: string) => {
-    if (isAuthenticated && userId) {
-      addCartItem(userId, productId)
-        .then(saveItems)
-        .catch(() => undefined);
-      return;
-    }
-
+  const localAddItem = useCallback((productId: string) => {
     setItems((currentItems) => {
       const existing = currentItems.find((item) => item.productId === productId);
       const nextItems = existing
@@ -77,11 +75,21 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
             item.productId === productId ? { ...item, quantity: item.quantity + 1 } : item,
           )
         : [...currentItems, { productId, quantity: 1 }];
-
       persistCart(nextItems);
       return nextItems;
     });
-  }, [isAuthenticated, saveItems, userId]);
+  }, []);
+
+  const addItem = useCallback((productId: string) => {
+    if (isAuthenticated && userId) {
+      addCartItem(userId, productId)
+        .then(saveItems)
+        .catch(() => localAddItem(productId));
+      return;
+    }
+
+    localAddItem(productId);
+  }, [isAuthenticated, localAddItem, saveItems, userId]);
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {
     const safeQuantity = Math.max(0, Math.floor(quantity));
@@ -93,7 +101,17 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
       request
         .then(saveItems)
-        .catch(() => undefined);
+        .catch(() => {
+          setItems((currentItems) => {
+            const nextItems = safeQuantity === 0
+              ? currentItems.filter((item) => item.productId !== productId)
+              : currentItems.map((item) =>
+                  item.productId === productId ? { ...item, quantity: safeQuantity } : item,
+                );
+            persistCart(nextItems);
+            return nextItems;
+          });
+        });
       return;
     }
 
@@ -113,7 +131,13 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     if (isAuthenticated && userId) {
       removeCartItem(userId, productId)
         .then(saveItems)
-        .catch(() => undefined);
+        .catch(() => {
+          setItems((currentItems) => {
+            const nextItems = currentItems.filter((item) => item.productId !== productId);
+            persistCart(nextItems);
+            return nextItems;
+          });
+        });
       return;
     }
 
@@ -128,7 +152,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     if (isAuthenticated && userId) {
       Promise.all(items.map((item) => removeCartItem(userId, item.productId)))
         .then(() => saveItems([]))
-        .catch(() => undefined);
+        .catch(() => saveItems([]));
       return;
     }
 

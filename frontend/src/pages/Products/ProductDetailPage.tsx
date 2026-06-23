@@ -13,13 +13,8 @@ import { productsDe } from './products.de';
 import { productsEn } from './products.en';
 import { useProductCatalog } from './useProductCatalog';
 import { loadReviews, type Review } from './reviewsData';
+import HeartIcon from '../../components/icons/HeartIcon';
 import './ProductDetailPage.css';
-
-const HeartIcon = ({ filled }: { filled: boolean }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>
-  </svg>
-);
 
 const CheckIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -54,7 +49,6 @@ const ProductDetailPage = () => {
   const product = products.find((c) => c.id === productId);
   const { addItem } = useCart();
   const { toggleItem, isInWishlist } = useWishlist();
-  const [qty, setQty] = useState(1);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [sizeError, setSizeError] = useState(false);
   const [reviewList, setReviewList] = useState<Review[]>(() =>
@@ -97,7 +91,7 @@ const ProductDetailPage = () => {
       return;
     }
     setSizeError(false);
-    for (let i = 0; i < qty; i++) addItem(product.id);
+    addItem(product.id);
   };
 
   return (
@@ -178,32 +172,6 @@ const ProductDetailPage = () => {
               </>
             )}
 
-            {/* Quantity selector */}
-            <div className="pd-qty-row">
-              <span className="pd-qty-label">{text.quantityLabel}</span>
-              <div className="pd-qty-control">
-                <button
-                  type="button"
-                  className="pd-qty-btn"
-                  onClick={() => setQty((q) => Math.max(1, q - 1))}
-                  aria-label="Decrease quantity"
-                  disabled={qty <= 1}
-                >
-                  −
-                </button>
-                <span className="pd-qty-value">{qty}</span>
-                <button
-                  type="button"
-                  className="pd-qty-btn"
-                  onClick={() => setQty((q) => Math.min(10, q + 1))}
-                  aria-label="Increase quantity"
-                  disabled={qty >= 10}
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
             {/* Action buttons */}
             <div className="pd-actions">
               <button type="button" className="pd-cart-btn" onClick={handleAddToCart}>
@@ -215,7 +183,7 @@ const ProductDetailPage = () => {
                 aria-label={saved ? text.savedToWishlist : text.saveToWishlist}
                 onClick={() => toggleItem(product.id)}
               >
-                <HeartIcon filled={saved} />
+                <HeartIcon filled={saved} size={20} />
               </button>
             </div>
 
