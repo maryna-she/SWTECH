@@ -5,6 +5,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Layout from './Layout';
 import ScrollToTop from './components/ScrollToTop';
+import SavedItemsSync from './components/SavedItemsSync';
 import AccountPage from './pages/Account/AccountPage';
 import AboutPage from './pages/About/AboutPage';
 import CartPage from './pages/Cart/CartPage';
@@ -27,6 +28,7 @@ function App() {
       <WishlistProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <SavedItemsSync />
           <Routes>
             {/* Pages with footer */}
             <Route element={<Layout />}>

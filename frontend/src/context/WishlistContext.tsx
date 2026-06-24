@@ -59,11 +59,27 @@ export const WishlistProvider = ({ children }: { children: ReactNode }) => {
     localStorage.removeItem(WISHLIST_KEY);
   }, []);
 
+  const reconcile = useCallback((validProductIds: string[]) => {
+    if (validProductIds.length === 0) {
+      return;
+    }
+
+    const validSet = new Set(validProductIds);
+    setItems((current) => {
+      const next = current.filter((i) => validSet.has(i.productId));
+      if (next.length === current.length) {
+        return current;
+      }
+      persist(next);
+      return next;
+    });
+  }, []);
+
   const totalItems = items.length;
 
   const value = useMemo(
-    () => ({ items, totalItems, addItem, removeItem, toggleItem, isInWishlist, clearWishlist }),
-    [addItem, clearWishlist, isInWishlist, items, removeItem, toggleItem, totalItems],
+    () => ({ items, totalItems, addItem, removeItem, toggleItem, isInWishlist, clearWishlist, reconcile }),
+    [addItem, clearWishlist, isInWishlist, items, reconcile, removeItem, toggleItem, totalItems],
   );
 
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;

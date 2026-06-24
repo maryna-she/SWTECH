@@ -12,6 +12,7 @@ export interface CartContextValue {
   updateQuantity: (productId: string, quantity: number) => void;
   removeItem: (productId: string) => void;
   clearCart: () => void;
+  reconcile: (validProductIds: string[]) => void;
 }
 
 export const CartContext = createContext<CartContextValue | undefined>(undefined);

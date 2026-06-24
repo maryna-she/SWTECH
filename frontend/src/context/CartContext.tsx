@@ -159,11 +159,27 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     saveItems([]);
   }, [isAuthenticated, items, saveItems, userId]);
 
+  const reconcile = useCallback((validProductIds: string[]) => {
+    if (validProductIds.length === 0) {
+      return;
+    }
+
+    const validSet = new Set(validProductIds);
+    setItems((currentItems) => {
+      const nextItems = currentItems.filter((item) => validSet.has(item.productId));
+      if (nextItems.length === currentItems.length) {
+        return currentItems;
+      }
+      persistCart(nextItems);
+      return nextItems;
+    });
+  }, []);
+
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
 
   const value = useMemo(
-    () => ({ items, totalItems, addItem, updateQuantity, removeItem, clearCart }),
-    [addItem, clearCart, items, removeItem, totalItems, updateQuantity],
+    () => ({ items, totalItems, addItem, updateQuantity, removeItem, clearCart, reconcile }),
+    [addItem, clearCart, items, reconcile, removeItem, totalItems, updateQuantity],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
