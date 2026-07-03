@@ -54,6 +54,32 @@ public class UserService {
     }
 
     @Transactional
+    public User createAdminIfNotExists(String email, String password) {
+        if (repository.existsByEmail(email)) {
+            UserEntity existingAdmin = repository.findByEmailAndIsDeletedFalse(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("Admin user not found"));
+
+            return mapper.toDomain(existingAdmin);
+        }
+
+        String hashed = passwordEncoder.encode(password);
+
+        UserEntity entity = new UserEntity(
+                null,
+                "Admin",
+                "User",
+                email,
+                hashed,
+                UserRole.ADMIN,
+                false
+        );
+
+        UserEntity savedEntity = repository.save(entity);
+
+        return mapper.toDomain(savedEntity);
+    }
+
+    @Transactional
     public void deleteAccount(UUID userId, DeleteRequest request) {
         log.info("Attempting to soft-delete user with id: {}", userId);
 

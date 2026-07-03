@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Table(name = "shop_orders")
@@ -14,7 +15,7 @@ public class ShopOrder {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
-    private Long id;
+    private UUID id;
 
     @ManyToOne
     @JoinColumn(name = "customer_id")
@@ -51,7 +52,7 @@ public class ShopOrder {
         this.customer = customer;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
