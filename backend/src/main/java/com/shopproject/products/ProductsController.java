@@ -63,19 +63,27 @@ public class ProductsController {
         ));
     }
 
+    @Operation(
+            summary = "Neues Produkt anlegen",
+            description = "Legt ein neues Produkt im Shop an. Nur Administratoren dürfen diesen Endpunkt verwenden."
+    )
     @PostMapping
     public ResponseEntity<Product> createProduct(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @RequestBody Product product
     ) {
-        log.info("Called createProduct");
-
         Product createdProduct = productsService.createProduct(authHeader, product);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(createdProduct);
     }
 
+    @Operation(
+            summary = "Produkt bearbeiten",
+            description = "Aktualisiert die Daten eines bestehenden Produkts. "
+                    + "Nur Administratoren dürfen diesen Endpunkt verwenden. "
+                    + "Der Bearer Token muss im Authorization-Header mitgesendet werden."
+    )
     @PutMapping(path = "/{id}")
     public ResponseEntity<Product> updateProduct(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
@@ -89,6 +97,12 @@ public class ProductsController {
         return ResponseEntity.ok(updatedProduct);
     }
 
+    @Operation(
+            summary = "Lagerbestand aktualisieren",
+            description = "Aktualisiert nur den Lagerbestand eines bestehenden Produkts. "
+                    + "Nur Administratoren dürfen diesen Endpunkt verwenden. "
+                    + "Der neue Lagerbestand wird als Request-Parameter übergeben."
+    )
     @PatchMapping(path = "/{id}/stock")
     public ResponseEntity<Product> updateStock(
             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
