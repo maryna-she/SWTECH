@@ -1,3 +1,10 @@
+/**
+ * @file WishlistController.java
+ * @author Nazar Buzyl
+ * @institution Hochschule Bremen
+ * @project Online-Shop Projekt (SWSYS Sommersemester 2026)
+ * @date 2026-07-03
+ */
 package com.shopproject.wishlist;
 
 import io.swagger.v3.oas.annotations.Operation;

@@ -1,3 +1,10 @@
+/**
+ * @file SimpleSha256Encoder.java
+ * @author Nazar Buzyl
+ * @institution Hochschule Bremen
+ * @project Online-Shop Projekt (SWSYS Sommersemester 2026)
+ * @date 2026-07-03
+ */
 package com.shopproject.security.crypto;
 
 import org.springframework.stereotype.Component;
