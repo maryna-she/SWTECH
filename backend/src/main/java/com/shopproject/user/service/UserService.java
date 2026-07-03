@@ -13,8 +13,10 @@ import com.shopproject.products.ProductEntity;
 import com.shopproject.security.crypto.PasswordEncoder;
 import com.shopproject.user.UserMapper;
 import com.shopproject.user.UserRepository;
+import com.shopproject.user.dto.ChangePasswordRequest;
 import com.shopproject.user.dto.DeleteRequest;
 import com.shopproject.user.dto.RegisterRequest;
+import com.shopproject.user.dto.UpdateProfileRequest;
 import com.shopproject.user.model.*;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
@@ -61,6 +63,55 @@ public class UserService {
         UserEntity savedEntity = repository.save(entity);
         log.info("Successfully registered user with id: {}", savedEntity.getId());
         return mapper.toDomain(savedEntity);
+    }
+
+    @Transactional
+    public User updateProfile(UUID userId, UpdateProfileRequest request) {
+        log.info("Attempting to update profile for user with id: {}", userId);
+
+        UserEntity user = repository.findByIdAndIsDeletedFalse(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        String email = request.email();
+        if (email != null && !email.isBlank() && !email.equalsIgnoreCase(user.getEmail())) {
+            if (repository.existsByEmail(email)) {
+                log.warn("Profile update failed. Email already in use: {}", email);
+                throw new ResourceAlreadyExistsException("Email already in use: " + email);
+            }
+            user.setEmail(email);
+        }
+
+        if (request.firstName() != null && !request.firstName().isBlank()) {
+            user.setFirstName(request.firstName());
+        }
+        if (request.secondName() != null && !request.secondName().isBlank()) {
+            user.setLastName(request.secondName());
+        }
+
+        UserEntity saved = repository.save(user);
+        log.info("Successfully updated profile for user with id: {}", userId);
+        return mapper.toDomain(saved);
+    }
+
+    @Transactional
+    public void changePassword(UUID userId, ChangePasswordRequest request) {
+        log.info("Attempting to change password for user with id: {}", userId);
+
+        UserEntity user = repository.findByIdAndIsDeletedFalse(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHashed())) {
+            log.warn("Password change failed. Invalid current password for user id: {}", userId);
+            throw new UnauthorizedException("Current password is incorrect");
+        }
+
+        if (request.newPassword() == null || request.newPassword().isBlank()) {
+            throw new IllegalArgumentException("New password must not be empty");
+        }
+
+        user.setPasswordHashed(passwordEncoder.encode(request.newPassword()));
+        repository.save(user);
+        log.info("Successfully changed password for user with id: {}", userId);
     }
 
     @Transactional

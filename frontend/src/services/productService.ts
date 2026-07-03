@@ -33,7 +33,7 @@ const toProduct = (backend: BackendProduct): Product => {
   // fallback for unrecognised backend products
   return {
     id: backend.id,
-    category: 'hiking',
+    categories: ['hiking'],
     price: formatPrice(backend.price),
     rating: '4.5',
     accent: '#2f6f4f',
