@@ -45,8 +45,6 @@ export const productsDe: ProductText = {
   trustShipping: 'Kostenloser Versand ab 80 EUR',
   trustReturns: 'Kostenlose Rücksendung innerhalb von 30 Tagen',
   trustWarranty: '2 Jahre Garantie auf alle Produkte',
-  sizeLabel: 'Größe',
-  sizeRequired: 'Bitte wähle eine Größe',
   reviewsTitle: 'Kundenbewertungen',
   reviewsCount: (n) => `${n} ${n === 1 ? 'Bewertung' : 'Bewertungen'}`,
   reviewsEmpty: 'Noch keine Bewertungen — sei der Erste!',

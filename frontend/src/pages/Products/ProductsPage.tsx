@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useLanguage from '../../context/useLanguage';
 import HomeHeader from '../Home/HomeHeader';
@@ -22,10 +22,8 @@ import './ProductsPage.css';
 const ProductsPage = () => {
   const { language, changeLanguage } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [category, setCategory] = useState<ProductCategoryFilter>(() =>
-    readCategoryFromUrl(searchParams.get('category')),
-  );
-  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
+  const category = readCategoryFromUrl(searchParams.get('category'));
+  const query = searchParams.get('q') ?? '';
   const [sort, setSort] = useState<ProductSort>('featured');
   const [priceMax, setPriceMax] = useState(PRICE_MAX);
   const [minRating, setMinRating] = useState(0);
@@ -52,18 +50,31 @@ const ProductsPage = () => {
     [category, language, products, query, sort, priceMax, minRating],
   );
 
-  useEffect(() => {
-    setCategory(readCategoryFromUrl(searchParams.get('category')));
-    setQuery(searchParams.get('q') ?? '');
-  }, [searchParams]);
+  const updateParams = (
+    changes: { category?: ProductCategoryFilter; query?: string },
+    options?: { replace?: boolean },
+  ) => {
+    const next = new URLSearchParams(searchParams);
+    if ('category' in changes) {
+      if (!changes.category || changes.category === 'all') next.delete('category');
+      else next.set('category', changes.category);
+    }
+    if ('query' in changes) {
+      if (changes.query) next.set('q', changes.query);
+      else next.delete('q');
+    }
+    setSearchParams(next, options);
+  };
 
   const changeCategory = (nextCategory: ProductCategoryFilter) => {
-    setCategory(nextCategory);
-    setSearchParams(nextCategory === 'all' ? {} : { category: nextCategory });
+    updateParams({ category: nextCategory });
+  };
+
+  const setQuery = (value: string) => {
+    updateParams({ query: value }, { replace: true });
   };
 
   const handleReset = () => {
-    setCategory('all');
     setSearchParams({});
     setPriceMax(PRICE_MAX);
     setMinRating(0);

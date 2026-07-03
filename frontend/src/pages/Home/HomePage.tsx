@@ -9,11 +9,13 @@ import HomeFeatured from './HomeFeatured';
 import HomeReviews from './HomeReviews';
 import { homeDe } from './home.de';
 import { homeEn } from './home.en';
+import { useProductCatalog } from '../Products/useProductCatalog';
 import './HomePage.css';
 
 const HomePage = () => {
   const { language, changeLanguage } = useLanguage();
   const text = language === 'de' ? homeDe : homeEn;
+  const { products } = useProductCatalog();
 
   return (
     <main className="home-shell home-page-shell">
@@ -54,10 +56,10 @@ const HomePage = () => {
       </section>
 
       {/* ── Featured products ── */}
-      <HomeFeatured language={language} homeText={text} />
+      <HomeFeatured language={language} homeText={text} products={products} />
 
       {/* ── Customer reviews ── */}
-      <HomeReviews text={text} />
+      <HomeReviews text={text} products={products} />
 
     </main>
   );

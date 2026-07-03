@@ -49,8 +49,6 @@ const ProductDetailPage = () => {
   const product = products.find((c) => c.id === productId);
   const { addItem } = useCart();
   const { toggleItem, isInWishlist } = useWishlist();
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [sizeError, setSizeError] = useState(false);
   const [reviewList, setReviewList] = useState<Review[]>(() =>
     productId ? loadReviews(productId) : []
   );
@@ -86,11 +84,6 @@ const ProductDetailPage = () => {
   const handleNewReview = (review: Review) => setReviewList((prev) => [...prev, review]);
 
   const handleAddToCart = () => {
-    if (product.sizes && !selectedSize) {
-      setSizeError(true);
-      return;
-    }
-    setSizeError(false);
     addItem(product.id);
   };
 
@@ -145,32 +138,6 @@ const ProductDetailPage = () => {
             <p className="pd-description">{product.description[language]}</p>
 
             <hr className="pd-divider" />
-
-            {/* Size selector */}
-            {product.sizes && (
-              <>
-                <div className="pd-size-section">
-                  <div className="pd-size-header">
-                    <span className="pd-size-label">{text.sizeLabel}</span>
-                    {sizeError && <span className="pd-size-error">{text.sizeRequired}</span>}
-                  </div>
-                  <div className="pd-size-grid">
-                    {product.sizes.map((size) => (
-                      <button
-                        key={size}
-                        type="button"
-                        className={`pd-size-btn${selectedSize === size ? ' is-active' : ''}${sizeError && !selectedSize ? ' has-error' : ''}`}
-                        onClick={() => { setSelectedSize(size); setSizeError(false); }}
-                        aria-pressed={selectedSize === size}
-                      >
-                        {size}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                <hr className="pd-divider" />
-              </>
-            )}
 
             {/* Action buttons */}
             <div className="pd-actions">

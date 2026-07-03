@@ -3,7 +3,6 @@ export type ProductCategory = 'hiking' | 'camping' | 'surfing' | 'clothing' | 'f
 export interface Product {
   id: string;
   categories: ProductCategory[];
-  sizes?: string[];
   price: string;
   rating: string;
   accent: string;
@@ -59,7 +58,6 @@ export const products: Product[] = [
   {
     id: 'peak-shell-jacket',
     categories: ['hiking', 'clothing'],
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     price: '219 EUR',
     rating: '4.9',
     accent: '#466b52',
@@ -88,7 +86,6 @@ export const products: Product[] = [
   {
     id: 'merino-150-base',
     categories: ['hiking', 'clothing'],
-    sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     price: '79 EUR',
     rating: '4.7',
     accent: '#5a7a60',
@@ -117,7 +114,6 @@ export const products: Product[] = [
   {
     id: 'granite-trail-shoes',
     categories: ['hiking', 'footwear'],
-    sizes: ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45'],
     price: '149 EUR',
     rating: '4.8',
     accent: '#3c6645',
@@ -346,7 +342,6 @@ export const products: Product[] = [
   {
     id: 'steamer-43-wetsuit',
     categories: ['surfing', 'clothing'],
-    sizes: ['XS', 'S', 'M', 'L', 'XL'],
     price: '259 EUR',
     rating: '4.9',
     accent: '#1d6070',
@@ -460,3 +455,11 @@ export const products: Product[] = [
 
 export const findProduct = (productId: string | undefined) =>
   products.find((product) => product.id === productId);
+
+// Resolves a static product id to its entry in a (possibly backend-merged)
+// catalog, since useProductCatalog replaces ids with backend UUIDs while
+// preserving array order.
+export const findCatalogProduct = (catalog: Product[], staticId: string) => {
+  const index = products.findIndex((product) => product.id === staticId);
+  return index === -1 ? undefined : catalog[index];
+};

@@ -1,6 +1,6 @@
 import { useContext } from 'react';
-import { LanguageContext } from './LanguageContext';
-export type { Language } from './LanguageContext';
+import { LanguageContext } from './languageContextCore';
+export type { Language } from './languageContextCore';
 
 const useLanguage = () => useContext(LanguageContext);
 

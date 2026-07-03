@@ -6,6 +6,8 @@ export interface AccountText {
   roleAdmin: string;
   fallbackName: string;
   fallbackEmail: string;
+  changePhoto: string;
+  removePhoto: string;
 
   profileLabel: string;
   nameLabel: string;
@@ -43,6 +45,16 @@ export interface AccountText {
   statusShipped: string;
   statusCancelled: string;
 
+  requestReturn: string;
+  returnReasonPlaceholder: string;
+  returnReasonMissing: string;
+  returnSubmit: string;
+  returnSubmitting: string;
+  returnError: string;
+  returnStatusRequested: string;
+  returnStatusPending: string;
+  returnStatusCompleted: string;
+
   securityLabel: string;
   logoutTitle: string;
   logoutText: string;
@@ -67,6 +79,8 @@ export const accountEn: AccountText = {
   roleAdmin: 'Administrator',
   fallbackName: 'Roamly customer',
   fallbackEmail: 'No email saved',
+  changePhoto: 'Change photo',
+  removePhoto: 'Remove photo',
 
   profileLabel: 'Profile',
   nameLabel: 'Name',
@@ -103,6 +117,16 @@ export const accountEn: AccountText = {
   statusPaid: 'Paid',
   statusShipped: 'Shipped',
   statusCancelled: 'Cancelled',
+
+  requestReturn: 'Request return',
+  returnReasonPlaceholder: 'Why are you returning this item?',
+  returnReasonMissing: 'Please tell us why you want to return this item.',
+  returnSubmit: 'Submit request',
+  returnSubmitting: 'Submitting…',
+  returnError: 'Could not submit the return request. Please try again.',
+  returnStatusRequested: 'Return requested',
+  returnStatusPending: 'Return pending',
+  returnStatusCompleted: 'Return completed',
 
   securityLabel: 'Account',
   logoutTitle: 'Sign out',

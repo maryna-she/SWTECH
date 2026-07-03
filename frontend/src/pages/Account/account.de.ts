@@ -8,6 +8,8 @@ export const accountDe: AccountText = {
   roleAdmin: 'Administrator',
   fallbackName: 'Roamly Kunde',
   fallbackEmail: 'Keine E-Mail gespeichert',
+  changePhoto: 'Foto aendern',
+  removePhoto: 'Foto entfernen',
 
   profileLabel: 'Profil',
   nameLabel: 'Name',
@@ -44,6 +46,16 @@ export const accountDe: AccountText = {
   statusPaid: 'Bezahlt',
   statusShipped: 'Versandt',
   statusCancelled: 'Storniert',
+
+  requestReturn: 'Ruecksendung anfordern',
+  returnReasonPlaceholder: 'Warum moechtest du diesen Artikel zuruecksenden?',
+  returnReasonMissing: 'Bitte gib an, warum du diesen Artikel zuruecksenden moechtest.',
+  returnSubmit: 'Anfrage senden',
+  returnSubmitting: 'Wird gesendet…',
+  returnError: 'Die Ruecksendung konnte nicht angefordert werden. Bitte versuche es erneut.',
+  returnStatusRequested: 'Ruecksendung angefragt',
+  returnStatusPending: 'Ruecksendung in Bearbeitung',
+  returnStatusCompleted: 'Ruecksendung abgeschlossen',
 
   securityLabel: 'Konto',
   logoutTitle: 'Abmelden',
