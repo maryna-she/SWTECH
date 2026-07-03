@@ -14,6 +14,18 @@ const toUser = (user: BackendUser): User => ({
 export const getCurrentUser = (): Promise<User> =>
   API.get('/auth/users/me').then((res) => toUser(res.data as BackendUser));
 
+export interface UpdateProfileRequest {
+  firstName: string;
+  secondName: string;
+  email: string;
+}
+
+export const updateProfile = (data: UpdateProfileRequest): Promise<User> =>
+  API.put('/auth/users/me', data).then((res) => toUser(res.data as BackendUser));
+
+export const changePassword = (currentPassword: string, newPassword: string): Promise<void> =>
+  API.post('/auth/users/me/password', { currentPassword, newPassword }).then(() => undefined);
+
 export const loginWithProfile = async (data: LoginRequest) => {
   const auth = await login(data);
   localStorage.setItem('token', auth.token);
@@ -23,4 +35,7 @@ export const loginWithProfile = async (data: LoginRequest) => {
 
 export const logout = (): Promise<void> =>
   API.post('/auth/logout').then(() => undefined);
+
+export const deleteAccount = (userId: string, password: string): Promise<void> =>
+  API.delete(`/auth/users/${userId}`, { data: { password } }).then(() => undefined);
 

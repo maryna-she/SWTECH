@@ -54,10 +54,22 @@ export interface ProductText {
   reviewSubmit: string;
   reviewThanks: string;
   reviewRatingLabel: string;
+  reviewLoginPrompt: string;
+  reviewTitleLabel: string;
+  reviewTitlePlaceholder: string;
+  reviewPhotosLabel: string;
+  reviewPhotosHint: string;
+  reviewEdit: string;
+  reviewDelete: string;
+  reviewDeleteConfirm: string;
+  reviewDeleteCancel: string;
+  reviewSaveEdit: string;
   categories: {
     hiking: string;
     camping: string;
     surfing: string;
+    clothing: string;
+    footwear: string;
   };
 }
 
@@ -117,9 +129,21 @@ export const productsEn: ProductText = {
   reviewSubmit: 'Submit review',
   reviewThanks: 'Thank you for your review!',
   reviewRatingLabel: 'Your rating',
+  reviewLoginPrompt: 'Log in to write a review',
+  reviewTitleLabel: 'Add a headline',
+  reviewTitlePlaceholder: 'Summarise your experience in one sentence',
+  reviewPhotosLabel: 'Add photos',
+  reviewPhotosHint: 'Up to 5 photos',
+  reviewEdit: 'Edit',
+  reviewDelete: 'Delete',
+  reviewDeleteConfirm: 'Delete this review?',
+  reviewDeleteCancel: 'Cancel',
+  reviewSaveEdit: 'Save changes',
   categories: {
     hiking: 'Hiking',
     camping: 'Camping',
     surfing: 'Surfing',
+    clothing: 'Clothing',
+    footwear: 'Footwear',
   },
 };

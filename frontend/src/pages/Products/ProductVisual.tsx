@@ -8,7 +8,7 @@ interface ProductVisualProps {
   imageUrl?: string;
 }
 
-const categoryFallback = {
+const categoryFallback: Partial<Record<string, string>> = {
   hiking: travelPhotos.hiking,
   camping: travelPhotos.camping,
   surfing: travelPhotos.surfing,
@@ -25,7 +25,8 @@ const ProductVisual = ({ product, size = 'card', imageUrl }: ProductVisualProps)
       alt=""
       className="product-visual__photo"
       onError={(e) => {
-        (e.currentTarget as HTMLImageElement).src = categoryFallback[product.category];
+        const fallback = product.categories.map((c) => categoryFallback[c]).find(Boolean);
+        if (fallback) (e.currentTarget as HTMLImageElement).src = fallback;
       }}
       loading="lazy"
     />

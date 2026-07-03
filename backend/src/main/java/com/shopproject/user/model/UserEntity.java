@@ -16,12 +16,15 @@ public class UserEntity {
     @Column(columnDefinition = "BINARY(16)")
     private UUID id;
 
+    @Setter
     @Column(name = "first_name", nullable = false)
     private String firstName;
 
+    @Setter
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
+    @Setter
     @Column(nullable = false, unique = true)
     private String email;
 

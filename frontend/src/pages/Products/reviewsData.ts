@@ -1,8 +1,11 @@
 export interface Review {
   id: string;
   author: string;
+  userId?: string;
   rating: number;
+  title?: string;
   text: string;
+  photos?: string[];
   date: string;
 }
 
@@ -62,4 +65,28 @@ export function saveReview(productId: string, review: Omit<Review, 'id' | 'date'
     localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
   } catch { /* ignore */ }
   return newReview;
+}
+
+export function deleteUserReview(productId: string, reviewId: string): void {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const all: Record<string, Review[]> = stored ? JSON.parse(stored) : {};
+    all[productId] = (all[productId] ?? []).filter((r) => r.id !== reviewId);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  } catch { /* ignore */ }
+}
+
+export function updateUserReview(
+  productId: string,
+  reviewId: string,
+  updates: Pick<Review, 'rating' | 'title' | 'text' | 'photos'>,
+): void {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    const all: Record<string, Review[]> = stored ? JSON.parse(stored) : {};
+    all[productId] = (all[productId] ?? []).map((r) =>
+      r.id === reviewId ? { ...r, ...updates } : r,
+    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+  } catch { /* ignore */ }
 }

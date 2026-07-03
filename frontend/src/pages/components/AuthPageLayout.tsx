@@ -69,6 +69,11 @@ const AuthPageLayout = ({
         </div>
       </div>
     </section>
+
+    <footer className="auth-shell-footer">
+      <Link to="/privacy">{language === 'de' ? 'Datenschutz' : 'Privacy'}</Link>
+      <Link to="/imprint">{language === 'de' ? 'Impressum' : 'Imprint'}</Link>
+    </footer>
   </main>
 );
 

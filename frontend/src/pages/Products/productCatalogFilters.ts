@@ -26,7 +26,7 @@ export const filterProducts = (
   return products
     .filter((product) => {
       const matchesCategory =
-        filters.category === 'all' || product.category === filters.category;
+        filters.category === 'all' || product.categories.includes(filters.category);
       const searchable = [
         product.title[language],
         product.shortText[language],

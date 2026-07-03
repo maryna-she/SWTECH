@@ -5,6 +5,7 @@ import { WishlistProvider } from './context/WishlistContext';
 import { LanguageProvider } from './context/LanguageContext';
 import Layout from './Layout';
 import ScrollToTop from './components/ScrollToTop';
+import SavedItemsSync from './components/SavedItemsSync';
 import AccountPage from './pages/Account/AccountPage';
 import AboutPage from './pages/About/AboutPage';
 import CartPage from './pages/Cart/CartPage';
@@ -16,6 +17,8 @@ import ProductDetailPage from './pages/Products/ProductDetailPage';
 import ProductsPage from './pages/Products/ProductsPage';
 import RegisterPage from './pages/Register/RegisterPage';
 import WishlistPage from './pages/Wishlist/WishlistPage';
+import PrivacyPage from './pages/Privacy/PrivacyPage';
+import ImprintPage from './pages/Imprint/ImprintPage';
 
 function App() {
   return (
@@ -25,6 +28,7 @@ function App() {
       <WishlistProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <SavedItemsSync />
           <Routes>
             {/* Pages with footer */}
             <Route element={<Layout />}>
@@ -36,6 +40,8 @@ function App() {
               <Route path="/account" element={<AccountPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contacts" element={<ContactsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              <Route path="/imprint" element={<ImprintPage />} />
             </Route>
 
             {/* Auth & utility pages — no footer */}
