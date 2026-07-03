@@ -63,10 +63,16 @@ public class AuthService {
             throw new UnauthorizedException("Fehlender oder ungültiger Authorization-Header.");
         }
 
-        String token = authHeader.substring(7);
-        UUID id = tokenProvider.getUserIdFromToken(token);
-        UserEntity userEntity = repository.findById(id)
-                .orElseThrow(() -> new UnauthorizedException("Benutzer existiert nicht mehr. Token ist ungültig."));
-        return mapper.toDomain(userEntity);
+        try {
+            String token = authHeader.substring(7);
+            UUID id = tokenProvider.getUserIdFromToken(token);
+
+            UserEntity userEntity = repository.findById(id)
+                    .orElseThrow(() -> new UnauthorizedException("Benutzer existiert nicht. Token ist ungültig."));
+
+            return mapper.toDomain(userEntity);
+        } catch (Exception e) {
+            throw new UnauthorizedException("Ungültiger oder abgelaufener Token.");
+        }
     }
 }

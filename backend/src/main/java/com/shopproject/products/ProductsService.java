@@ -1,5 +1,6 @@
 package com.shopproject.products;
 
+import com.shopproject.exception.ResourceAlreadyExistsException;
 import com.shopproject.exception.ResourceNotFoundException;
 import com.shopproject.user.model.User;
 import com.shopproject.user.model.UserRole;
@@ -67,9 +68,15 @@ public class ProductsService {
         }
     }
 
-    public Product createProduct(String authHeader, Product product){
+    public Product createProduct(String authHeader, Product product) {
         requireAdmin(authHeader);
         validateProduct(product);
+
+        if (repository.existsByNameIgnoreCase(product.name())) {
+            throw new ResourceAlreadyExistsException(
+                    "Product already exists with name: " + product.name()
+            );
+        }
 
         ProductEntity entity = mapper.toEntity(product);
         ProductEntity savedEntity = repository.save(entity);
@@ -83,6 +90,12 @@ public class ProductsService {
 
         ProductEntity existingProduct = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Not found product by id = " + id));
+
+        if (repository.existsByNameIgnoreCaseAndIdNot(product.name(), id)) {
+            throw new ResourceAlreadyExistsException(
+                    "Product already exists with name: " + product.name()
+            );
+        }
 
         existingProduct.setName(product.name());
         existingProduct.setDescription(product.description());

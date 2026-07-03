@@ -65,7 +65,7 @@ public class ProductsController {
 
     @PostMapping
     public ResponseEntity<Product> createProduct(
-            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @RequestBody Product product
     ) {
         log.info("Called createProduct");
@@ -78,7 +78,7 @@ public class ProductsController {
 
     @PutMapping(path = "/{id}")
     public ResponseEntity<Product> updateProduct(
-            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @PathVariable UUID id,
             @RequestBody Product product
     ) {
@@ -91,7 +91,7 @@ public class ProductsController {
 
     @PatchMapping(path = "/{id}/stock")
     public ResponseEntity<Product> updateStock(
-            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
             @PathVariable UUID id,
             @RequestParam Integer stockQuantity
     ) {
