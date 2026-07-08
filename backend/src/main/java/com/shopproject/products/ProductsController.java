@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpHeaders;
 
 import java.util.List;
 import java.util.UUID;
@@ -67,5 +68,58 @@ public class ProductsController {
         return ResponseEntity.ok(productsService.searchAllByFilter(
                 new ProductSearchFilter(name, pageSize, pageNumber)
         ));
+    }
+
+    @Operation(
+            summary = "Neues Produkt anlegen",
+            description = "Legt ein neues Produkt im Shop an. Nur Administratoren dürfen diesen Endpunkt verwenden."
+    )
+    @PostMapping
+    public ResponseEntity<Product> createProduct(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
+            @RequestBody Product product
+    ) {
+        Product createdProduct = productsService.createProduct(authHeader, product);
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(createdProduct);
+    }
+
+    @Operation(
+            summary = "Produkt bearbeiten",
+            description = "Aktualisiert die Daten eines bestehenden Produkts. "
+                    + "Nur Administratoren dürfen diesen Endpunkt verwenden. "
+                    + "Der Bearer Token muss im Authorization-Header mitgesendet werden."
+    )
+    @PutMapping(path = "/{id}")
+    public ResponseEntity<Product> updateProduct(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
+            @PathVariable UUID id,
+            @RequestBody Product product
+    ) {
+        log.info("Called updateProduct: id=" + id);
+
+        Product updatedProduct = productsService.updateProduct(authHeader, id, product);
+
+        return ResponseEntity.ok(updatedProduct);
+    }
+
+    @Operation(
+            summary = "Lagerbestand aktualisieren",
+            description = "Aktualisiert nur den Lagerbestand eines bestehenden Produkts. "
+                    + "Nur Administratoren dürfen diesen Endpunkt verwenden. "
+                    + "Der neue Lagerbestand wird als Request-Parameter übergeben."
+    )
+    @PatchMapping(path = "/{id}/stock")
+    public ResponseEntity<Product> updateStock(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
+            @PathVariable UUID id,
+            @RequestParam Integer stockQuantity
+    ) {
+        log.info("Called updateStock: id=" + id);
+
+        Product updatedProduct = productsService.updateStock(authHeader, id, stockQuantity);
+
+        return ResponseEntity.ok(updatedProduct);
     }
 }
