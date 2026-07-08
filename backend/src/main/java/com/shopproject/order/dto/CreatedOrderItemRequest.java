@@ -1,4 +1,4 @@
-package com.shopproject.order;
+package com.shopproject.order.dto;
 
 import java.util.UUID;
 

@@ -49,8 +49,8 @@ public class ProductEntity {
 //    Bei einem Versionskonflikt bricht Hibernate die Operation ab und löst eine Ausnahme aus,
 //    wodurch das Speichern veralteter Daten in der Datenbank verhindert wird.
 //     */
-//    @Version
-//    private Long version; // Optimistic Locking zur Vermeidung von Race Conditions beim Kauf
+    @Version
+    private Long version; // Optimistic Locking zur Vermeidung von Race Conditions beim Kauf
 //    /*
 //    Setzt einen unveränderlichen Zeitstempel für die erstmalige Erstellung des Datensatzes
 //    und verhindert auf JPA-Ebene strikt jede spätere Aktualisierung dieses Wertes.
