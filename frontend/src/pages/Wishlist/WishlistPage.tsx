@@ -7,6 +7,7 @@ import HomeHeader from '../Home/HomeHeader';
 import { homeDe } from '../Home/home.de';
 import { homeEn } from '../Home/home.en';
 import ProductVisual from '../Products/ProductVisual';
+import HeartIcon from '../../components/icons/HeartIcon';
 import { useProductCatalog } from '../Products/useProductCatalog';
 import { wishlistDe } from './wishlist.de';
 import { wishlistEn } from './wishlist.en';
@@ -15,7 +16,7 @@ import './WishlistPage.css';
 const WishlistPage = () => {
   const { isAuthenticated } = useAuth();
   const { language, changeLanguage } = useLanguage();
-  const { items, removeItem, clearWishlist } = useWishlist();
+  const { items, removeItem } = useWishlist();
   const { addItem: addToCart } = useCart();
   const { products } = useProductCatalog();
   const headerText = language === 'de' ? homeDe : homeEn;
@@ -35,7 +36,6 @@ const WishlistPage = () => {
 
       <section className="wishlist-page" aria-labelledby="wishlist-title">
         <div className="wishlist-page__header">
-          <p className="home-kicker">{text.kicker}</p>
           <h1 id="wishlist-title">{text.title}</h1>
           <p>{text.intro}</p>
         </div>
@@ -62,6 +62,9 @@ const WishlistPage = () => {
 
         {savedProducts.length === 0 ? (
           <div className="wishlist-empty">
+            <svg className="wishlist-empty__icon" width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z" />
+            </svg>
             <h2>{text.emptyTitle}</h2>
             <p>{text.emptyText}</p>
             <Link to="/products">{text.backToProducts}</Link>
@@ -70,46 +73,44 @@ const WishlistPage = () => {
           <>
             <div className="wishlist-toolbar">
               <span className="wishlist-count">{text.itemCount(savedProducts.length)}</span>
-              <button type="button" className="wishlist-clear" onClick={clearWishlist}>
-                {text.clearAll}
-              </button>
             </div>
 
-            <ul className="wishlist-items" aria-label={text.kicker}>
+            <ul className="wishlist-grid" aria-label={text.kicker}>
               {savedProducts.map((product) => (
-                <li className="wishlist-item" key={product.id}>
+                <li className="wishlist-card" key={product.id}>
+                  <button
+                    type="button"
+                    className="wishlist-card__remove"
+                    aria-label={text.remove}
+                    onClick={() => removeItem(product.id)}
+                  >
+                    <HeartIcon filled size={16} />
+                  </button>
+
                   <Link
                     to={`/products/${product.id}`}
-                    className="wishlist-item__visual"
+                    className="wishlist-card__visual"
                     tabIndex={-1}
                     aria-hidden="true"
                   >
                     <ProductVisual product={product} />
                   </Link>
-                  <div className="wishlist-item__content">
-                    <div>
-                      <Link to={`/products/${product.id}`} className="wishlist-item__name-link">
-                        <p>{product.title[language]}</p>
-                      </Link>
-                      <span>{product.shortText[language]}</span>
+
+                  <div className="wishlist-card__body">
+                    <Link to={`/products/${product.id}`} className="wishlist-card__name-link">
+                      <p className="wishlist-card__title">{product.title[language]}</p>
+                    </Link>
+                    <p className="wishlist-card__desc">{product.shortText[language]}</p>
+                    <div className="wishlist-card__footer">
+                      <strong className="wishlist-card__price">{product.price}</strong>
+                      <button
+                        type="button"
+                        className="wishlist-card__cart"
+                        onClick={() => { addToCart(product.id); removeItem(product.id); }}
+                      >
+                        {text.addToCart}
+                      </button>
                     </div>
-                    <strong className="wishlist-item__price">{product.price}</strong>
-                  </div>
-                  <div className="wishlist-item__actions">
-                    <button
-                      type="button"
-                      className="wishlist-item__cart-btn"
-                      onClick={() => { addToCart(product.id); removeItem(product.id); }}
-                    >
-                      {text.addToCart}
-                    </button>
-                    <button
-                      type="button"
-                      className="wishlist-item__remove-btn"
-                      onClick={() => removeItem(product.id)}
-                    >
-                      {text.remove}
-                    </button>
                   </div>
                 </li>
               ))}

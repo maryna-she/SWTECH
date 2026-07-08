@@ -1,3 +1,10 @@
+/**
+ * @file UserController.java
+ * @author Nazar Buzyl
+ * @institution Hochschule Bremen
+ * @project Online-Shop Projekt (SWSYS Sommersemester 2026)
+ * @date 2026-07-03
+ */
 package com.shopproject.user;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -5,9 +12,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import com.shopproject.user.dto.AuthResponse;
+import com.shopproject.user.dto.ChangePasswordRequest;
 import com.shopproject.user.dto.DeleteRequest;
 import com.shopproject.user.dto.LoginRequest;
 import com.shopproject.user.dto.RegisterRequest;
+import com.shopproject.user.dto.UpdateProfileRequest;
 import com.shopproject.user.model.User;
 import com.shopproject.user.service.*;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -99,6 +108,45 @@ public class UserController {
     ) {
         log.info("Received DELETE /api/auth/users/{} request", userId);
         userService.deleteAccount(userId, request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @Operation(
+            summary = "Profil aktualisieren",
+            description = "Aktualisiert Vorname, Nachname und E-Mail des aktuell authentifizierten Benutzers."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Profil erfolgreich aktualisiert"),
+            @ApiResponse(responseCode = "401", description = "Fehlendes oder ungültiges Token"),
+            @ApiResponse(responseCode = "409", description = "E-Mail-Adresse wird bereits verwendet")
+    })
+    @PutMapping(path = "/users/me")
+    public ResponseEntity<User> updateProfile(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+            @RequestBody UpdateProfileRequest request
+    ) {
+        log.info("Received PUT /api/auth/users/me request");
+        UUID userId = authService.getCurrentUser(authHeader).id();
+        return ResponseEntity.ok(userService.updateProfile(userId, request));
+    }
+
+    @Operation(
+            summary = "Passwort ändern",
+            description = "Ändert das Passwort des aktuell authentifizierten Benutzers nach Bestätigung des aktuellen Passworts."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Passwort erfolgreich geändert"),
+            @ApiResponse(responseCode = "400", description = "Neues Passwort ist ungültig"),
+            @ApiResponse(responseCode = "401", description = "Aktuelles Passwort ist falsch oder Token ungültig")
+    })
+    @PostMapping(path = "/users/me/password")
+    public ResponseEntity<Void> changePassword(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+            @RequestBody ChangePasswordRequest request
+    ) {
+        log.info("Received POST /api/auth/users/me/password request");
+        UUID userId = authService.getCurrentUser(authHeader).id();
+        userService.changePassword(userId, request);
         return ResponseEntity.noContent().build();
     }
 

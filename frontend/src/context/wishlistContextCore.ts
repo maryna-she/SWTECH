@@ -12,6 +12,7 @@ export interface WishlistContextValue {
   toggleItem: (productId: string) => void;
   isInWishlist: (productId: string) => boolean;
   clearWishlist: () => void;
+  reconcile: (validProductIds: string[]) => void;
 }
 
 export const WishlistContext = createContext<WishlistContextValue | undefined>(undefined);

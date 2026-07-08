@@ -1,15 +1,17 @@
+/**
+ * @file UserRepository.java
+ * @author Nazar Buzyl
+ * @institution Hochschule Bremen
+ * @project Online-Shop Projekt (SWSYS Sommersemester 2026)
+ * @date 2026-07-03
+ */
 package com.shopproject.user;
 
-
-import com.shopproject.user.model.User;
 import com.shopproject.user.model.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 import java.util.UUID;
-
-// This will be AUTO IMPLEMENTED by Spring into a Bean called userRepository
-// CRUD refers Create, Read, Update, Delete
 
 public interface UserRepository extends JpaRepository<UserEntity, UUID> {
     Optional<UserEntity> findByEmailAndIsDeletedFalse(String email);

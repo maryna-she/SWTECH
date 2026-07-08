@@ -15,7 +15,7 @@ interface ProductSidebarProps {
   onReset: () => void;
 }
 
-const collections: ProductCategoryFilter[] = ['all', 'hiking', 'camping', 'surfing'];
+const collections: ProductCategoryFilter[] = ['all', 'hiking', 'camping', 'surfing', 'clothing', 'footwear'];
 
 const RATING_OPTIONS = [0, 4.5, 4.7, 4.9] as const;
 
@@ -48,11 +48,26 @@ const SurfingIcon = () => (
   </svg>
 );
 
+const ClothingIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M20.38 3.46L16 2a4 4 0 01-8 0L3.62 3.46a2 2 0 00-1.34 2.23l.58 3.57a1 1 0 00.99.86H6v10c0 1.1.9 2 2 2h8a2 2 0 002-2V10h2.15a1 1 0 00.99-.86l.58-3.57a2 2 0 00-1.34-2.23z"/>
+  </svg>
+);
+
+const FootwearIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 16l3-7h5l2 4 4-2 4 3v2H3z"/>
+    <path d="M3 16h18"/>
+  </svg>
+);
+
 const categoryIcons: Record<ProductCategoryFilter, () => ReactElement> = {
   all: AllIcon,
   hiking: HikingIcon,
   camping: CampingIcon,
   surfing: SurfingIcon,
+  clothing: ClothingIcon,
+  footwear: FootwearIcon,
 };
 
 const ProductSidebar = ({
