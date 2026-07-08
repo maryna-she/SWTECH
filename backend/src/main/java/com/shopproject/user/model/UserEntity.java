@@ -1,3 +1,10 @@
+/**
+ * @file UserEntity.java
+ * @author Nazar Buzyl
+ * @institution Hochschule Bremen
+ * @project Online-Shop Projekt (SWSYS Sommersemester 2026)
+ * @date 2026-07-03
+ */
 package com.shopproject.user.model;
 
 
@@ -16,12 +23,15 @@ public class UserEntity {
     @Column(columnDefinition = "BINARY(16)")
     private UUID id;
 
+    @Setter
     @Column(name = "first_name", nullable = false)
     private String firstName;
 
+    @Setter
     @Column(name = "last_name", nullable = false)
     private String lastName;
 
+    @Setter
     @Column(nullable = false, unique = true)
     private String email;
 

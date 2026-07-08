@@ -1,3 +1,10 @@
+/**
+ * @file ProductDataInitializer.java
+ * @author Maryna Shefkina
+ * @institution Hochschule Bremen
+ * @project Online-Shop Projekt (SWSYS Sommersemester 2026)
+ * @date 2026-07-03
+ */
 package com.shopproject.products;
 
 import org.springframework.boot.CommandLineRunner;

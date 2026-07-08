@@ -8,7 +8,7 @@ export const contactsDe: ContactsText = {
   emailLabel: 'E-Mail',
   phoneLabel: 'Telefon',
   addressLabel: 'Studio',
-  address: 'Roamly Travel Studio, Bergstraße 18, 10115 Berlin',
+  address: 'Roamly Travel Studio, Sögestraße 12, 28195 Bremen',
   hoursLabel: 'Öffnungszeiten',
   hours: ['Mo-Fr 09:00-18:00', 'Sa 10:00-14:00'],
   formTitle: 'Schreib uns',

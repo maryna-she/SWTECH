@@ -46,10 +46,10 @@
 .contacts-hero h1 {
   margin: 0;
   color: #1A3A27;
-  font-size: clamp(2.4rem, 4.8vw, 4.6rem);
+  font-size: clamp(3rem, 6vw, 5.8rem);
   font-weight: 900;
-  letter-spacing: -0.035em;
-  line-height: 0.94;
+  letter-spacing: -0.04em;
+  line-height: 0.90;
 }
 
 .contacts-hero p:not(.contacts-kicker) {
@@ -186,24 +186,26 @@
 }
 
 .contacts-form button {
-  min-height: 48px;
-  border: 0;
-  border-radius: 12px;
+  min-height: 50px;
+  border: none;
+  border-radius: 999px;
   color: #FDFAF4;
-  background: #1A3A27;
+  background: var(--color-secondary);
   font: inherit;
   font-family: var(--heading), system-ui, sans-serif;
+  font-size: 0.80rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  transition: background 220ms ease, box-shadow 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .contacts-form button:hover,
 .contacts-form button:focus {
   background: var(--color-button-hover);
   box-shadow: var(--shadow-button-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   outline: none;
 }
 

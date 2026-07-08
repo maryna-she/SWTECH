@@ -212,3 +212,26 @@
   letter-spacing: 0.10em;
   text-transform: uppercase;
 }
+
+.auth-shell-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 14px 36px;
+  border-top: 1px solid rgba(245, 241, 233, 0.08);
+}
+
+.auth-shell-footer a {
+  color: rgba(245, 241, 233, 0.30);
+  font-size: 0.75rem;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.auth-shell-footer a:hover {
+  color: rgba(245, 241, 233, 0.65);
+}

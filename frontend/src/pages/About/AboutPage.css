@@ -46,10 +46,10 @@
 .about-page h1 {
   margin: 0;
   color: #1A3A27;
-  font-size: clamp(3rem, 7vw, 6rem);
+  font-size: clamp(3rem, 7vw, 6.2rem);
   font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 0.88;
+  letter-spacing: -0.045em;
+  line-height: 0.86;
 }
 
 .about-hero-photo {
@@ -178,55 +178,80 @@
 .about-cta {
   width: min(1120px, calc(100% - 32px));
   margin: 0 auto 56px;
-  padding: 76px 24px 80px;
-  border: 1px solid rgba(26, 58, 39, 0.10);
-  border-top: 0;
+  padding: 86px 24px 90px;
   border-radius: 0 0 20px 20px;
-  background: rgba(228, 222, 208, 0.90);
+  background: #0C1C10;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.about-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 70% at 50% 110%, rgba(232, 104, 44, 0.18) 0%, transparent 70%);
+  pointer-events: none;
 }
 
 .about-cta p {
   margin: 0;
-  color: rgba(26, 58, 39, 0.60);
-  text-decoration: none;
+  position: relative;
+  color: var(--color-secondary);
+  font-family: var(--heading), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 .about-cta h2 {
   width: min(620px, 100%);
-  margin: 18px auto 28px;
-  color: #1A3A27;
-  font-size: clamp(1.7rem, 3.6vw, 3.05rem);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  margin: 20px auto 32px;
+  position: relative;
+  color: #F5F1E9;
+  font-size: clamp(1.7rem, 3.6vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
   line-height: 1.04;
 }
 
 .about-cta a {
-  min-height: 44px;
-  border: 2px solid rgba(26, 58, 39, 0.26);
+  position: relative;
+  min-height: 50px;
+  border: none;
   border-radius: 999px;
-  padding: 0 24px;
+  padding: 0 32px;
   display: inline-flex;
   align-items: center;
-  color: #1A3A27;
-  background: transparent;
+  gap: 10px;
+  color: #FDFAF4;
+  background: var(--color-secondary);
   font-family: var(--heading), system-ui, sans-serif;
-  font-size: 0.76rem;
+  font-size: 0.80rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-decoration: none;
   text-transform: uppercase;
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition: background 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease;
+}
+
+.about-cta a::after {
+  content: '→';
+  font-size: 1rem;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .about-cta a:hover,
 .about-cta a:focus {
-  color: var(--color-button-hover-text);
-  background: var(--color-button-hover);
-  border-color: var(--color-button-hover);
+  background: var(--color-button-hover, #c8501a);
   box-shadow: var(--shadow-button-hover);
+  transform: translateY(-3px);
   outline: none;
+}
+
+.about-cta a:hover::after {
+  transform: translateX(4px);
 }
 
 @media (max-width: 900px) {
