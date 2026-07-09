@@ -11,6 +11,7 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.util.UUID;
@@ -22,6 +23,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "products")
 @Getter
+ @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class ProductEntity {
     @Id
@@ -29,7 +31,7 @@ public class ProductEntity {
     @Column(columnDefinition = "BINARY(16)")
     private UUID id;
 
-    @Column(nullable = false, length = 255)
+    @Column(nullable = false, length = 255, unique = true)
     private String name;
 
     @Column(columnDefinition = "TEXT")
@@ -47,8 +49,8 @@ public class ProductEntity {
 //    Bei einem Versionskonflikt bricht Hibernate die Operation ab und löst eine Ausnahme aus,
 //    wodurch das Speichern veralteter Daten in der Datenbank verhindert wird.
 //     */
-//    @Version
-//    private Long version; // Optimistic Locking zur Vermeidung von Race Conditions beim Kauf
+    @Version
+    private Long version; // Optimistic Locking zur Vermeidung von Race Conditions beim Kauf
 //    /*
 //    Setzt einen unveränderlichen Zeitstempel für die erstmalige Erstellung des Datensatzes
 //    und verhindert auf JPA-Ebene strikt jede spätere Aktualisierung dieses Wertes.

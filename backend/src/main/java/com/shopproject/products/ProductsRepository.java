@@ -21,6 +21,9 @@ import java.util.UUID;
  * (Create, Read, Update, Delete) automatisch durch Spring Data JPA bereitgestellt werden.
  */
 public interface ProductsRepository extends JpaRepository<ProductEntity, UUID> {
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, UUID id);
     @Query("""
        SELECT p from ProductEntity p
             WHERE (:name IS NULL OR p.name = :name)

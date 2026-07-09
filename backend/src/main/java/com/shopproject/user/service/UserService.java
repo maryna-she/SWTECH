@@ -8,8 +8,6 @@
 package com.shopproject.user.service;
 
 import com.shopproject.exception.*;
-import com.shopproject.products.Product;
-import com.shopproject.products.ProductEntity;
 import com.shopproject.security.crypto.PasswordEncoder;
 import com.shopproject.user.UserMapper;
 import com.shopproject.user.UserRepository;
@@ -18,7 +16,6 @@ import com.shopproject.user.dto.DeleteRequest;
 import com.shopproject.user.dto.RegisterRequest;
 import com.shopproject.user.dto.UpdateProfileRequest;
 import com.shopproject.user.model.*;
-import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -53,7 +50,7 @@ public class UserService {
         UserEntity entity = new UserEntity(
                 null,
                 request.firstName(),
-                request.secondName(),
+                request.lastName(),
                 request.email(),
                 hashed,
                 UserRole.CUSTOMER,
@@ -122,6 +119,32 @@ public class UserService {
         user.setPasswordHashed(passwordEncoder.encode(request.newPassword()));
         repository.save(user);
         log.info("Successfully changed password for user with id: {}", userId);
+    }
+
+    @Transactional
+    public User createAdminIfNotExists(String email, String password) {
+        if (repository.existsByEmail(email)) {
+            UserEntity existingAdmin = repository.findByEmailAndIsDeletedFalse(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("Admin user not found"));
+
+            return mapper.toDomain(existingAdmin);
+        }
+
+        String hashed = passwordEncoder.encode(password);
+
+        UserEntity entity = new UserEntity(
+                null,
+                "Admin",
+                "User",
+                email,
+                hashed,
+                UserRole.ADMIN,
+                false
+        );
+
+        UserEntity savedEntity = repository.save(entity);
+
+        return mapper.toDomain(savedEntity);
     }
 
     @Transactional

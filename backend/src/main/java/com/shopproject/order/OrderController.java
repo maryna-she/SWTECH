@@ -1,51 +1,42 @@
 package com.shopproject.order;
 
+import com.shopproject.order.dto.CreateOrderRequest;
 import com.shopproject.order.dto.OrderResponse;
-import com.shopproject.user.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
-@Tag(name = "Api/Orders", description = "Endpoints für die Bestellhistorie des angemeldeten Benutzers")
+@Tag(name = "Orders", description = "Endpoints für Bestellungen und Bestellhistorie")
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
-    private static final Logger log = LoggerFactory.getLogger(OrderController.class);
-
     private final OrderService orderService;
-    private final AuthService authService;
 
-    public OrderController(OrderService orderService, AuthService authService) {
+    public OrderController(OrderService orderService) {
         this.orderService = orderService;
-        this.authService = authService;
     }
 
-    @Operation(
-            summary = "Eigene Bestellungen abrufen",
-            description = "Gibt die Bestellungen des aktuell authentifizierten Benutzers zurück, neueste zuerst."
-    )
-    @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Bestellungen erfolgreich abgerufen"),
-            @ApiResponse(responseCode = "401", description = "Fehlendes oder ungültiges Token")
-    })
+    @Operation(summary = "Neue Bestellung erstellen")
+    @PostMapping
+    public OrderResponse createOrder(@RequestBody CreateOrderRequest request){
+        return orderService.createOrder(request);
+    }
+
+    @Operation(summary = "Alle Bestellungen oder Bestellungen eines Kunden abrufen")
     @GetMapping
-    public ResponseEntity<List<OrderResponse>> getMyOrders(
-            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader
-    ) {
-        log.info("Received GET /api/orders request");
-        UUID userId = authService.getCurrentUser(authHeader).id();
-        return ResponseEntity.ok(orderService.getOrdersForUser(userId));
+    public List<OrderResponse> getOrder(@RequestParam(required = false)String email){
+        if(email != null && !email.isBlank()){
+            return orderService.getOrdersByCustomerEmail(email);
+        }
+        return orderService.getAllOrders();
+    }
+
+    @Operation(summary = "Bestellung anhand der ID abrufen")
+    @GetMapping("/{id}")
+    public OrderResponse getOrderById(@PathVariable UUID id){
+        return orderService.getOrderById(id);
     }
 }
