@@ -7,6 +7,7 @@ import Layout from './Layout';
 import ScrollToTop from './components/ScrollToTop';
 import SavedItemsSync from './components/SavedItemsSync';
 import AccountPage from './pages/Account/AccountPage';
+import AdminPage from './pages/Admin/AdminPage';
 import AboutPage from './pages/About/AboutPage';
 import CartPage from './pages/Cart/CartPage';
 import CheckoutPage from './pages/Checkout/CheckoutPage';
@@ -40,6 +41,7 @@ function App() {
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/account" element={<AccountPage />} />
+              <Route path="/admin" element={<AdminPage />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/contacts" element={<ContactsPage />} />
               <Route path="/privacy" element={<PrivacyPage />} />

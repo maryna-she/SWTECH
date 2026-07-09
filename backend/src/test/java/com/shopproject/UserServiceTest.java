@@ -80,7 +80,8 @@ class UserServiceTest {
                         "Peterson",
                         "peter.peterson@test.de",
                         UserRole.CUSTOMER,
-                        false
+                        false,
+                        null
                 ));
 
         // Act: Registrierung ausführen

@@ -127,6 +127,7 @@ public class OrderService {
 
     private OrderItemResponse toItemResponse(OrderItem item) {
         return new OrderItemResponse(
+                item.getId(),
                 item.getProduct().getId(),
                 item.getProduct().getName(),
                 item.getQuantity(),

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import HomeHeader from '../Home/HomeHeader';
 import { homeDe } from '../Home/home.de';
@@ -110,7 +110,7 @@ const AccountPage = () => {
 
   // Returns
   const [returns, setReturns] = useState<ReturnRequest[]>([]);
-  const [returnItemId, setReturnItemId] = useState<number | null>(null);
+  const [returnItemId, setReturnItemId] = useState<string | null>(null);
   const [returnReason, setReturnReason] = useState('');
   const [returnMsg, setReturnMsg] = useState<Feedback>(null);
   const [submittingReturn, setSubmittingReturn] = useState(false);
@@ -188,6 +188,10 @@ const AccountPage = () => {
     }
   };
 
+  const RETURN_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+  const withinReturnWindow = (createdAt: string) =>
+    Date.now() - new Date(createdAt).getTime() <= RETURN_WINDOW_MS;
+
   const returnStatusLabel = (status: ReturnStatus) => {
     switch (status) {
       case 'PENDING':
@@ -229,7 +233,7 @@ const AccountPage = () => {
     }
   };
 
-  const startReturn = (itemId: number) => {
+  const startReturn = (itemId: string) => {
     setReturnItemId(itemId);
     setReturnReason('');
     setReturnMsg(null);
@@ -241,7 +245,7 @@ const AccountPage = () => {
     setReturnMsg(null);
   };
 
-  const submitReturn = async (orderId: number, itemId: number) => {
+  const submitReturn = async (itemId: string) => {
     if (!returnReason.trim()) {
       setReturnMsg({ type: 'err', text: text.returnReasonMissing });
       return;
@@ -249,7 +253,7 @@ const AccountPage = () => {
     setSubmittingReturn(true);
     setReturnMsg(null);
     try {
-      const created = await requestReturn(orderId, itemId, returnReason.trim());
+      const created = await requestReturn(itemId, returnReason.trim());
       setReturns((prev) => [...prev, created]);
       setReturnItemId(null);
       setReturnReason('');
@@ -374,6 +378,11 @@ const AccountPage = () => {
             <a href="#account-password" className="account-nav__item">{text.passwordLabel}</a>
             <a href="#account-orders" className="account-nav__item">{text.ordersLabel}</a>
             <a href="#account-security" className="account-nav__item">{text.securityLabel}</a>
+            {user?.role === 'ADMIN' && (
+              <Link to="/admin" className="account-nav__item account-nav__item--admin">
+                {text.adminLabel}
+              </Link>
+            )}
           </nav>
 
           <button type="button" className="account-sidebar__logout" onClick={handleLogout}>
@@ -598,29 +607,33 @@ const AccountPage = () => {
                     </div>
                     <ul className="account-order__items">
                       {order.items.map((item) => {
-                        const existingReturn = returns.find((r) => r.orderItem?.id === item.id);
+                        const existingReturn = returns.find((r) => r.orderItemId === item.id);
                         return (
-                          <li key={item.id}>
+                          <li key={item.productId}>
                             <div className="account-order-item__row">
                               <span>
                                 {item.quantity} × {item.productName ?? '—'}
                               </span>
-                              <span>{formatPrice(item.subtotal)}</span>
+                              <span>{formatPrice(item.subTotal)}</span>
                             </div>
 
-                            {order.status === 'SHIPPED' && (
+                            {order.status !== 'CANCELLED' && (
                               existingReturn ? (
                                 <span
                                   className={`account-return-status account-return-status--${existingReturn.returnStatus.toLowerCase()}`}
                                 >
                                   {returnStatusLabel(existingReturn.returnStatus)}
                                 </span>
+                              ) : !withinReturnWindow(order.createdAt) ? (
+                                <span className="account-return-status account-return-status--expired">
+                                  {text.returnExpired}
+                                </span>
                               ) : returnItemId === item.id ? (
                                 <form
                                   className="account-return-form"
                                   onSubmit={(event) => {
                                     event.preventDefault();
-                                    submitReturn(order.id, item.id);
+                                    submitReturn(item.id);
                                   }}
                                 >
                                   <input

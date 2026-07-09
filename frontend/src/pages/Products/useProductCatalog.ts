@@ -13,24 +13,11 @@ export const useProductCatalog = () => {
       .then((backendProducts) => {
         if (!isMounted) return;
 
-        // Merge server-side data into the static product list. Static data drives
-        // the display copy, but the backend owns the id (for cart operations) and
-        // the real review rating + count.
-        const merged = staticProducts.map((staticProduct) => {
-          const backendMatch = backendProducts.find(
-            (b) => b.title.en === staticProduct.title.en,
-          );
-          return backendMatch
-            ? {
-                ...staticProduct,
-                id: backendMatch.id,
-                rating: backendMatch.rating,
-                reviewCount: backendMatch.reviewCount,
-              }
-            : staticProduct;
-        });
-
-        setCatalog(merged);
+        // The backend is the source of truth for what's in the shop. getProducts()
+        // already enriches known products with static display copy (images,
+        // categories) and falls back to a generic card for admin-created ones,
+        // so any product added via the admin panel shows up here too.
+        setCatalog(backendProducts);
       })
       .catch(() => {
         /* keep static fallback already in state */

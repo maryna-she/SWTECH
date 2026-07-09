@@ -15,6 +15,7 @@ import {
   formatEuro,
   parseEuroPrice,
 } from '../Cart/cartTotals';
+import { createOrder } from '../../services/orderService';
 import { checkoutDe } from './checkout.de';
 import { checkoutEn } from './checkout.en';
 import './CheckoutPage.css';
@@ -27,15 +28,10 @@ interface PlacedOrder {
   total: number;
 }
 
-const generateOrderId = () =>
-  `RM-${Date.now().toString(36).toUpperCase()}-${Math.floor(Math.random() * 1000)
-    .toString()
-    .padStart(3, '0')}`;
-
 const CheckoutPage = () => {
   const { language, changeLanguage } = useLanguage();
   const { items, clearCart } = useCart();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const { products } = useProductCatalog();
 
   const headerText = language === 'de' ? homeDe : homeEn;
@@ -53,14 +49,20 @@ const CheckoutPage = () => {
   const [cardCvc, setCardCvc] = useState('');
   const [showErrors, setShowErrors] = useState(false);
   const [placed, setPlaced] = useState<PlacedOrder | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
 
   const lines = createCartLines(items, products);
   const { subtotal, shipping, total } = computeCartSummary(lines);
 
   const missing = (value: string) => showErrors && !value.trim();
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+
+    if (!user?.email) {
+      return;
+    }
 
     const requiredValues = [email, fullName, address, city, zip, country];
     if (payment === 'card') {
@@ -72,9 +74,21 @@ const CheckoutPage = () => {
       return;
     }
 
-    setPlaced({ id: generateOrderId(), email: email.trim(), total });
-    clearCart();
-    window.scrollTo({ top: 0, left: 0 });
+    setSubmitError(false);
+    setSubmitting(true);
+    try {
+      const order = await createOrder(
+        user.email,
+        items.map((item) => ({ productId: item.productId, quantity: item.quantity })),
+      );
+      setPlaced({ id: String(order.id), email: user.email, total: order.totalPrice });
+      clearCart();
+      window.scrollTo({ top: 0, left: 0 });
+    } catch {
+      setSubmitError(true);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   // ── Confirmation ──────────────────────────
@@ -104,6 +118,22 @@ const CheckoutPage = () => {
             <Link to="/products" className="checkout-confirmed__cta">
               {text.continueShopping}
             </Link>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
+  // ── Login required ────────────────────────
+  if (!isAuthenticated) {
+    return (
+      <main className="home-shell checkout-shell">
+        <HomeHeader text={headerText} language={language} onLanguageChange={changeLanguage} />
+        <section className="checkout-page">
+          <div className="checkout-empty">
+            <h1>{text.loginRequiredTitle}</h1>
+            <p>{text.loginRequiredText}</p>
+            <Link to="/login" className="checkout-empty__cta">{text.goToLogin}</Link>
           </div>
         </section>
       </main>
@@ -326,7 +356,12 @@ const CheckoutPage = () => {
               </div>
             </dl>
 
-            <button type="submit" className="checkout-place-order">{text.placeOrder}</button>
+            <button type="submit" className="checkout-place-order" disabled={submitting}>
+              {submitting ? text.placingOrder : text.placeOrder}
+            </button>
+            {submitError && (
+              <p className="checkout-form-error" aria-live="polite">{text.submitError}</p>
+            )}
             <p className="checkout-summary__secure">{text.secure}</p>
           </aside>
         </form>

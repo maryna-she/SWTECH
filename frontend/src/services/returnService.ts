@@ -1,28 +1,23 @@
-import { BACKEND_API } from './apiClient';
+import { API } from './apiClient';
 
 export type ReturnStatus = 'REQUESTED' | 'PENDING' | 'COMPLETED';
 
 export interface ReturnRequest {
-  id: number;
-  shopOrder: { id: number };
-  orderItem: { id: number };
+  id: string;
+  orderItemId: string;
   returnReason: string;
   returnStatus: ReturnStatus;
 }
 
-// The backend exposes a flat /returns collection (no "my returns" filter),
-// so callers filter the result down to their own order items themselves.
+// The backend returns the caller's own returns (filtered by the JWT user).
 export const getReturns = (): Promise<ReturnRequest[]> =>
-  BACKEND_API.get<ReturnRequest[]>('/returns').then((res) => res.data);
+  API.get<ReturnRequest[]>('/returns').then((res) => res.data);
 
+// Backend expects the order item id and reason as query params (no body).
 export const requestReturn = (
-  orderId: number,
-  orderItemId: number,
+  orderItemId: string,
   returnReason: string,
 ): Promise<ReturnRequest> =>
-  BACKEND_API.post<ReturnRequest>('/returns', {
-    shopOrder: { id: orderId },
-    orderItem: { id: orderItemId },
-    returnReason,
-    returnStatus: 'REQUESTED',
+  API.post<ReturnRequest>('/returns', null, {
+    params: { orderItemId, returnReason },
   }).then((res) => res.data);

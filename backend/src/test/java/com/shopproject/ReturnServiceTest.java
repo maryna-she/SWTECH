@@ -6,6 +6,7 @@ import com.shopproject.order.OrderItem;
 import com.shopproject.order.OrderItemRepository;
 import com.shopproject.order.ShopOrder;
 import com.shopproject.returns.ReturnRequestEntity;
+import com.shopproject.returns.ReturnResponse;
 import com.shopproject.returns.ReturnsRepository;
 import com.shopproject.returns.ReturnsService;
 import com.shopproject.returns.ReturnStatus;
@@ -20,6 +21,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -71,7 +73,8 @@ class ReturnServiceTest {
                 "Peterson",
                 "peter.peterson@test.de",
                 UserRole.CUSTOMER,
-                false
+                false,
+                null
         );
 
         UserEntity customer = new UserEntity(
@@ -108,16 +111,16 @@ class ReturnServiceTest {
                 .thenReturn(savedReturn);
 
         // Act: Rücksendung speichern
-        ReturnRequestEntity result = returnsService.save(
+        ReturnResponse result = returnsService.save(
                 authHeader,
                 orderItemId,
                 "Produkt beschädigt"
         );
 
         // Assert: Ergebnis prüfen
-        assertEquals("Produkt beschädigt", result.getReturnReason());
-        assertEquals(ReturnStatus.REQUESTED, result.getReturnStatus());
-        assertEquals(orderItem, result.getOrderItem());
+        assertEquals("Produkt beschädigt", result.returnReason());
+        assertEquals(ReturnStatus.REQUESTED, result.returnStatus());
+        assertEquals(orderItem.getId(), result.orderItemId());
 
         // Assert: Prüfen, welches Objekt gespeichert wurde
         ArgumentCaptor<ReturnRequestEntity> captor =
@@ -130,6 +133,58 @@ class ReturnServiceTest {
         assertEquals("Produkt beschädigt", capturedReturn.getReturnReason());
         assertEquals(ReturnStatus.REQUESTED, capturedReturn.getReturnStatus());
         assertEquals(orderItem, capturedReturn.getOrderItem());
+    }
+
+    /**
+     * Prüft, ob eine Rücksendung abgelehnt wird,
+     * wenn die Bestellung älter als 30 Tage ist.
+     */
+    @Test
+    void save_ThrowBadRequest_whenReturnWindowExpired() {
+        // Arrange: Testdaten vorbereiten
+        String authHeader = "Bearer test-token";
+        UUID userId = UUID.randomUUID();
+        UUID orderItemId = UUID.randomUUID();
+
+        User user = new User(
+                userId,
+                "Peter",
+                "Peterson",
+                "peter.peterson@test.de",
+                UserRole.CUSTOMER,
+                false,
+                null
+        );
+
+        UserEntity customer = new UserEntity(
+                userId,
+                "Peter",
+                "Peterson",
+                "peter.peterson@test.de",
+                "hashed-password",
+                UserRole.CUSTOMER,
+                false
+        );
+
+        // Bestellung wurde vor 31 Tagen aufgegeben -> außerhalb des 30-Tage-Fensters
+        ShopOrder shopOrder = new ShopOrder();
+        shopOrder.setCustomer(customer);
+        shopOrder.setCreatedAt(LocalDateTime.now().minusDays(31));
+
+        OrderItem orderItem = new OrderItem();
+        orderItem.setShopOrder(shopOrder);
+
+        when(authService.getCurrentUser(authHeader)).thenReturn(user);
+        when(orderItemRepository.findById(orderItemId)).thenReturn(Optional.of(orderItem));
+
+        // Act + Assert: Rücksendung außerhalb des Fensters wird abgelehnt
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> returnsService.save(authHeader, orderItemId, "Produkt beschädigt")
+        );
+
+        // Assert: Es darf nichts gespeichert werden
+        verify(returnsRepository, never()).save(any(ReturnRequestEntity.class));
     }
 
     /**
@@ -149,7 +204,8 @@ class ReturnServiceTest {
                 "Peterson",
                 "peter.peterson@test.de",
                 UserRole.CUSTOMER,
-                false
+                false,
+                null
         );
 
         // Mock-Verhalten: User ist eingeloggt
@@ -188,7 +244,8 @@ class ReturnServiceTest {
                 "Peterson",
                 "peter.peterson@test.de",
                 UserRole.CUSTOMER,
-                false
+                false,
+                null
         );
 
         UserEntity otherCustomer = new UserEntity(
@@ -241,7 +298,8 @@ class ReturnServiceTest {
                 "Peterson",
                 "peter.peterson@test.de",
                 UserRole.CUSTOMER,
-                false
+                false,
+                null
         );
 
         UserEntity loggedInCustomer = new UserEntity(
@@ -295,11 +353,11 @@ class ReturnServiceTest {
                 .thenReturn(List.of(ownReturn, otherReturn));
 
         // Act: Rücksendungen des Benutzers abrufen
-        List<ReturnRequestEntity> result = returnsService.findAllByUserId(authHeader);
+        List<ReturnResponse> result = returnsService.findAllByUserId(authHeader);
 
         // Assert: Nur eigene Rücksendung darf zurückgegeben werden
         assertEquals(1, result.size());
-        assertEquals("Produkt beschädigt", result.get(0).getReturnReason());
+        assertEquals("Produkt beschädigt", result.get(0).returnReason());
     }
 
     /**
@@ -319,7 +377,8 @@ class ReturnServiceTest {
                 "Peterson",
                 "peter.peterson@test.de",
                 UserRole.CUSTOMER,
-                false
+                false,
+                null
         );
 
         UserEntity customer = new UserEntity(
@@ -352,11 +411,10 @@ class ReturnServiceTest {
                 .thenReturn(Optional.of(returnRequest));
 
         // Act: Einzelne Rücksendung abrufen
-        ReturnRequestEntity result =
+        ReturnResponse result =
                 returnsService.findByIdAndCustomerId(returnId, authHeader);
 
         // Assert: Rücksendung wird korrekt zurückgegeben
-        assertEquals(returnRequest, result);
-        assertEquals("Produkt beschädigt", result.getReturnReason());
+        assertEquals("Produkt beschädigt", result.returnReason());
     }
 }

@@ -28,7 +28,7 @@ public class ReturnsController
 
     @Operation(summary = "Alle Rücksendungen eines Benutzers suchen")
     @GetMapping
-    public List<ReturnRequestEntity> findAll(@RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader)
+    public List<ReturnResponse> findAll(@RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader)
     {
         return this.returnsService.findAllByUserId(authHeader);
     }
@@ -36,7 +36,7 @@ public class ReturnsController
 
     @Operation(summary = "Neue Rücksendung speichern")
     @PostMapping
-    public ReturnRequestEntity save(@RequestHeader (HttpHeaders.AUTHORIZATION) String authHeader,
+    public ReturnResponse save(@RequestHeader (HttpHeaders.AUTHORIZATION) String authHeader,
                                     @RequestParam UUID orderItemId,
                                     @RequestParam String returnReason)
     {
@@ -46,7 +46,7 @@ public class ReturnsController
 
     @Operation(summary = "Einzelne Rücksendung anhand der ID suchen")
     @GetMapping(path = "/{id}")
-    public ReturnRequestEntity findById(@PathVariable UUID id,
+    public ReturnResponse findById(@PathVariable UUID id,
                                         @RequestHeader (HttpHeaders.AUTHORIZATION) String authHeader)
     {
         return this.returnsService.findByIdAndCustomerId(id, authHeader);

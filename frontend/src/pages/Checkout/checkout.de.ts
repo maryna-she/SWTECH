@@ -39,8 +39,14 @@ export const checkoutDe: CheckoutText = {
   freeShipping: 'Kostenlos',
   total: 'Gesamt',
   placeOrder: 'Bestellung aufgeben',
+  placingOrder: 'Bestellung wird aufgegeben…',
   secure: 'Sicherer Checkout · 30 Tage Rückgabe',
   formError: 'Bitte fülle alle Pflichtfelder aus.',
+  submitError: 'Die Bestellung konnte nicht aufgegeben werden. Bitte versuche es erneut.',
+
+  loginRequiredTitle: 'Bitte anmelden',
+  loginRequiredText: 'Du musst angemeldet sein, um eine Bestellung aufzugeben.',
+  goToLogin: 'Zur Anmeldung',
 
   emptyTitle: 'Dein Warenkorb ist leer',
   emptyText: 'Füge Ausrüstung hinzu, bevor du zur Kasse gehst.',

@@ -37,8 +37,14 @@ export interface CheckoutText {
   freeShipping: string;
   total: string;
   placeOrder: string;
+  placingOrder: string;
   secure: string;
   formError: string;
+  submitError: string;
+
+  loginRequiredTitle: string;
+  loginRequiredText: string;
+  goToLogin: string;
 
   emptyTitle: string;
   emptyText: string;
@@ -90,8 +96,14 @@ export const checkoutEn: CheckoutText = {
   freeShipping: 'Free',
   total: 'Total',
   placeOrder: 'Place order',
+  placingOrder: 'Placing order…',
   secure: 'Secure checkout · 30-day returns',
   formError: 'Please fill in all required fields.',
+  submitError: 'We could not place your order. Please try again.',
+
+  loginRequiredTitle: 'Please sign in',
+  loginRequiredText: 'You need to be signed in to place an order.',
+  goToLogin: 'Go to login',
 
   emptyTitle: 'Your cart is empty',
   emptyText: 'Add some gear before heading to checkout.',

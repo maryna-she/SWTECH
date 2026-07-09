@@ -13,7 +13,6 @@ import {
   type ProductCategoryFilter,
   type ProductSort,
 } from './productCatalogFilters';
-import type { ProductCategory } from './products';
 import { readCategoriesFromUrl } from './productCategoryUrl';
 import { productsDe } from './products.de';
 import { productsEn } from './products.en';
