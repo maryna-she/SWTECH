@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import com.shopproject.user.dto.AuthResponse;
+import com.shopproject.user.dto.AvatarRequest;
 import com.shopproject.user.dto.ChangePasswordRequest;
 import com.shopproject.user.dto.DeleteRequest;
 import com.shopproject.user.dto.LoginRequest;
@@ -163,6 +164,39 @@ public class UserController {
     public ResponseEntity<User> getCurrentUser(@RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader) {
         log.info("Received GET /api/auth/users/me request");
         return ResponseEntity.ok(authService.getCurrentUser(authHeader));
+    }
+
+    @Operation(
+            summary = "Profilfoto setzen",
+            description = "Speichert das Profilfoto (Data-URL) des aktuell authentifizierten Benutzers."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Profilfoto erfolgreich gesetzt"),
+            @ApiResponse(responseCode = "401", description = "Fehlendes oder ungültiges Token")
+    })
+    @PutMapping(path = "/users/me/avatar")
+    public ResponseEntity<User> updateAvatar(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+            @RequestBody AvatarRequest request
+    ) {
+        UUID userId = authService.getCurrentUser(authHeader).id();
+        return ResponseEntity.ok(userService.updateAvatar(userId, request.avatar()));
+    }
+
+    @Operation(
+            summary = "Profilfoto entfernen",
+            description = "Entfernt das Profilfoto des aktuell authentifizierten Benutzers."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Profilfoto erfolgreich entfernt"),
+            @ApiResponse(responseCode = "401", description = "Fehlendes oder ungültiges Token")
+    })
+    @DeleteMapping(path = "/users/me/avatar")
+    public ResponseEntity<User> removeAvatar(
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader
+    ) {
+        UUID userId = authService.getCurrentUser(authHeader).id();
+        return ResponseEntity.ok(userService.updateAvatar(userId, null));
     }
 
 }

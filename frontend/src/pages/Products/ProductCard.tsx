@@ -6,7 +6,6 @@ import type { Product } from './products';
 import type { ProductText } from './products.en';
 import ProductVisual from './ProductVisual';
 import HeartIcon from '../../components/icons/HeartIcon';
-import { loadReviews } from './reviewsData';
 
 interface ProductCardProps {
   text: ProductText;
@@ -19,11 +18,10 @@ const ProductCard = ({ text, language, product }: ProductCardProps) => {
   const { toggleItem, isInWishlist } = useWishlist();
   const saved = isInWishlist(product.id);
 
-  const reviews = loadReviews(product.id);
-  const hasReviews = reviews.length > 0;
-  const avgRating = hasReviews
-    ? (reviews.reduce((s, r) => s + r.rating, 0) / reviews.length).toFixed(1)
-    : null;
+  // Rating is the real average from reviews (computed by the backend and shipped
+  // with the product list). Show "—" until the product has at least one review.
+  const hasReviews = (product.reviewCount ?? 0) > 0;
+  const avgRating = hasReviews ? product.rating : null;
 
   return (
     <article className="product-card">

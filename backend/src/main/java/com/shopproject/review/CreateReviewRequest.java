@@ -7,11 +7,15 @@
  */
 package com.shopproject.review;
 
+import java.util.List;
 import java.util.UUID;
 
 public record CreateReviewRequest(
         UUID userId,
         UUID productId,
+        String authorName,
         Integer rating,
-        String comment) {
+        String title,
+        String comment,
+        List<String> photos) {
 }

@@ -31,8 +31,6 @@ export interface ProductText {
   priceLabel: string;
   priceUpTo: (max: number) => string;
   priceAny: string;
-  ratingLabel: string;
-  ratingAny: string;
   resetFilters: string;
   detailsLabel: string;
   backToProducts: string;
@@ -64,6 +62,9 @@ export interface ProductText {
   reviewDeleteConfirm: string;
   reviewDeleteCancel: string;
   reviewSaveEdit: string;
+  reviewError: string;
+  reviewDuplicate: string;
+  reviewAlreadyReviewed: string;
   categories: {
     hiking: string;
     camping: string;
@@ -106,8 +107,6 @@ export const productsEn: ProductText = {
   priceLabel: 'Price',
   priceUpTo: (max) => `Up to ${max} EUR`,
   priceAny: 'Any price',
-  ratingLabel: 'Rating',
-  ratingAny: 'Any rating',
   resetFilters: 'Reset filters',
   detailsLabel: 'Specifications',
   backToProducts: 'Back to products',
@@ -139,6 +138,9 @@ export const productsEn: ProductText = {
   reviewDeleteConfirm: 'Delete this review?',
   reviewDeleteCancel: 'Cancel',
   reviewSaveEdit: 'Save changes',
+  reviewError: 'Could not save your review. Please try again.',
+  reviewDuplicate: 'You have already reviewed this product.',
+  reviewAlreadyReviewed: 'You have already reviewed this product.',
   categories: {
     hiking: 'Hiking',
     camping: 'Camping',

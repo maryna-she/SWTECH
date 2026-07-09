@@ -56,8 +56,10 @@ export const accountDe: AccountText = {
   returnStatusRequested: 'Ruecksendung angefragt',
   returnStatusPending: 'Ruecksendung in Bearbeitung',
   returnStatusCompleted: 'Ruecksendung abgeschlossen',
+  returnExpired: 'Rueckgabefrist abgelaufen (30 Tage)',
 
   securityLabel: 'Konto',
+  adminLabel: 'Admin · Produkte',
   logoutTitle: 'Abmelden',
   logoutText: 'Beende deine Sitzung auf diesem Geraet.',
   logout: 'Abmelden',

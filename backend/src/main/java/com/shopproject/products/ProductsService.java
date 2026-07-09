@@ -8,7 +8,10 @@
 package com.shopproject.products;
 
 import com.shopproject.exception.ResourceAlreadyExistsException;
+import com.shopproject.exception.ResourceInUseException;
 import com.shopproject.exception.ResourceNotFoundException;
+import com.shopproject.review.ReviewRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import com.shopproject.user.model.User;
 import com.shopproject.user.model.UserRole;
 import com.shopproject.user.service.AuthService;
@@ -20,7 +23,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Die Geschäftslogikschicht (Service Layer).
@@ -31,11 +37,13 @@ import java.util.UUID;
 public class ProductsService {
     private static final Logger log = LoggerFactory.getLogger(ProductsService.class);
     private final ProductsRepository repository;
+    private final ReviewRepository reviewRepository;
     private final ProductMapper mapper;
     private final AuthService authService;
 
-    public ProductsService(ProductsRepository repository, ProductMapper mapper, AuthService authService) {
+    public ProductsService(ProductsRepository repository, ReviewRepository reviewRepository, ProductMapper mapper, AuthService authService) {
         this.repository = repository;
+        this.reviewRepository = reviewRepository;
         this.mapper = mapper;
         this.authService = authService;
     }
@@ -44,7 +52,11 @@ public class ProductsService {
         ProductEntity productEntity = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Not found product by id = " + id));
 
-        return mapper.toDomain(productEntity);
+        return mapper.toDomain(
+                productEntity,
+                reviewRepository.averageRatingByProductId(id),
+                reviewRepository.countByProductId(id)
+        );
     }
 
     public List<Product> searchAllByFilter(ProductSearchFilter filter) {
@@ -62,8 +74,18 @@ public class ProductsService {
                 pageable
         );
 
+        // Bewertungsstatistik für alle Produkte in einer Abfrage laden (vermeidet N+1).
+        Map<UUID, ReviewRepository.RatingSummary> ratings = reviewRepository.aggregateRatings()
+                .stream()
+                .collect(Collectors.toMap(ReviewRepository.RatingSummary::getProductId, Function.identity()));
+
         return allEntities.stream()
-                .map(mapper::toDomain)
+                .map(entity -> {
+                    ReviewRepository.RatingSummary summary = ratings.get(entity.getId());
+                    Double average = summary != null ? summary.getAverage() : null;
+                    long count = summary != null ? summary.getCount() : 0L;
+                    return mapper.toDomain(entity, average, count);
+                })
                 .toList();
     }
 
@@ -88,7 +110,7 @@ public class ProductsService {
         ProductEntity entity = mapper.toEntity(product);
         ProductEntity savedEntity = repository.save(entity);
 
-        return mapper.toDomain(savedEntity);
+        return toDomainWithRatings(savedEntity);
     }
 
     public Product updateProduct(String authHeader, UUID id, Product product) {
@@ -108,10 +130,28 @@ public class ProductsService {
         existingProduct.setDescription(product.description());
         existingProduct.setPrice(product.price());
         existingProduct.setStockQuantity(product.stockQuantity());
+        mapper.applyStructuredFields(existingProduct, product);
 
         ProductEntity savedEntity = repository.save(existingProduct);
 
-        return mapper.toDomain(savedEntity);
+        return toDomainWithRatings(savedEntity);
+    }
+
+    public void deleteProduct(String authHeader, UUID id) {
+        requireAdmin(authHeader);
+
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Not found product by id = " + id);
+        }
+
+        try {
+            repository.deleteById(id);
+            repository.flush();
+        } catch (DataIntegrityViolationException ex) {
+            // The product is referenced by existing orders, reviews, carts or wishlists.
+            throw new ResourceInUseException(
+                    "Product cannot be deleted because it is referenced by existing orders or other records.");
+        }
     }
 
     public Product updateStock(String authHeader, UUID id, Integer stockQuantity) {
@@ -128,7 +168,15 @@ public class ProductsService {
 
         ProductEntity savedEntity = repository.save(existingProduct);
 
-        return mapper.toDomain(savedEntity);
+        return toDomainWithRatings(savedEntity);
+    }
+
+    private Product toDomainWithRatings(ProductEntity entity) {
+        return mapper.toDomain(
+                entity,
+                reviewRepository.averageRatingByProductId(entity.getId()),
+                reviewRepository.countByProductId(entity.getId())
+        );
     }
 
     private void validateProduct(Product product) {

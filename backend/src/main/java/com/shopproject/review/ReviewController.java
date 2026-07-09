@@ -11,8 +11,10 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import com.shopproject.user.service.AuthService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,9 +28,11 @@ import java.util.UUID;
 public class ReviewController {
     private static final Logger log = LoggerFactory.getLogger(ReviewController.class);
     private final ReviewService reviewService;
+    private final AuthService authService;
 
-    public ReviewController(ReviewService reviewService) {
+    public ReviewController(ReviewService reviewService, AuthService authService) {
         this.reviewService = reviewService;
+        this.authService = authService;
     }
 
     @Operation(
@@ -62,5 +66,41 @@ public class ReviewController {
             @RequestParam(name = "pageNumber", required = false, defaultValue = "0") int page,
             @RequestParam(name = "pageSize", required = false, defaultValue = "10") int size) {
         return ResponseEntity.ok(reviewService.getReviewsByProduct(productId, page, size));
+    }
+
+    @Operation(
+            summary = "Produktbewertung bearbeiten",
+            description = "Aktualisiert Bewertung, Titel, Text und Fotos einer bestehenden Bewertung."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Bewertung erfolgreich aktualisiert"),
+            @ApiResponse(responseCode = "404", description = "Bewertung existiert nicht")
+    })
+    @PutMapping("/{id}")
+    public ResponseEntity<Review> updateReview(
+            @PathVariable UUID id,
+            @RequestBody UpdateReviewRequest request,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader) {
+        UUID currentUserId = authService.getCurrentUser(authHeader).id();
+        log.info("Updating review {} by user {}", id, currentUserId);
+        return ResponseEntity.ok(reviewService.updateReview(id, request, currentUserId));
+    }
+
+    @Operation(
+            summary = "Produktbewertung löschen",
+            description = "Entfernt eine bestehende Bewertung."
+    )
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Bewertung erfolgreich gelöscht"),
+            @ApiResponse(responseCode = "404", description = "Bewertung existiert nicht")
+    })
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteReview(
+            @PathVariable UUID id,
+            @RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader) {
+        UUID currentUserId = authService.getCurrentUser(authHeader).id();
+        log.info("Deleting review {} by user {}", id, currentUserId);
+        reviewService.deleteReview(id, currentUserId);
+        return ResponseEntity.noContent().build();
     }
 }

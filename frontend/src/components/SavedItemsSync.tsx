@@ -6,8 +6,11 @@ import { useProductCatalog } from '../pages/Products/useProductCatalog';
 /**
  * Reconciles the cart and wishlist stored in localStorage against the loaded
  * product catalog. Saved product IDs that no longer exist in the catalog
- * (e.g. after the backend regenerated product IDs) are dropped, so the header
- * badge count always matches what the cart/wishlist pages can actually display.
+ * (e.g. for guests whose localStorage still holds stale IDs) are dropped, so the
+ * header badge count always matches what the cart/wishlist pages can display.
+ *
+ * For authenticated users the backend already omits orphaned items from its
+ * responses, so this mainly keeps guest (localStorage-only) state honest.
  */
 const SavedItemsSync = () => {
   const { products, isLoading } = useProductCatalog();

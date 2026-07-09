@@ -14,6 +14,7 @@ import org.hibernate.query.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +23,9 @@ import java.util.UUID;
 @Service
 public class ReturnsService
 {
+    // Rücksendungen sind nur innerhalb dieses Zeitfensters nach der Bestellung erlaubt.
+    private static final int RETURN_WINDOW_DAYS = 30;
+
     private final OrderItemRepository orderItemRepository;
 
 
@@ -42,21 +46,21 @@ public class ReturnsService
 
 
     @Transactional
-    public List<ReturnRequestEntity> findAllByUserId(String authHeader)
+    public List<ReturnResponse> findAllByUserId(String authHeader)
     {
         User user = authorizeUser(authHeader);
 
-        List<ReturnRequestEntity> returnRequestEntities = new ArrayList<>();
+        List<ReturnResponse> returns = new ArrayList<>();
 
         for (ReturnRequestEntity entity : this.returnsRepository.findAll())
         {
             if (user.id().compareTo(entity.getOrderItem().getShopOrder().getCustomer().getId()) == 0)
             {
-                returnRequestEntities.add(entity);
+                returns.add(ReturnResponse.from(entity));
             }
         }
 
-        return returnRequestEntities;
+        return returns;
     }
 
 
@@ -77,26 +81,31 @@ public class ReturnsService
 
 
     @Transactional
-    public ReturnRequestEntity save(String authHeader, UUID orderItemId, String returnReason)
+    public ReturnResponse save(String authHeader, UUID orderItemId, String returnReason)
     {
         User user = authorizeUser(authHeader);
 
         OrderItem orderItem = this.orderItemRepository.findById(orderItemId)
                 .orElseThrow(() -> new ResourceNotFoundException("Could not find order item with ID: " + orderItemId));
 
-        if (user.id().compareTo(orderItem.getShopOrder().getCustomer().getId()) == 0)
-        {
-            return this.returnsRepository.save(new ReturnRequestEntity(orderItem, returnReason));
-        }
-        else
+        if (user.id().compareTo(orderItem.getShopOrder().getCustomer().getId()) != 0)
         {
             throw new UnauthorizedException("No permission to access order item with ID: " + orderItem.getId());
         }
+
+        LocalDateTime orderDate = orderItem.getShopOrder().getCreatedAt();
+        if (orderDate == null || orderDate.isBefore(LocalDateTime.now().minusDays(RETURN_WINDOW_DAYS)))
+        {
+            throw new IllegalArgumentException(
+                    "Eine Rücksendung ist nur innerhalb von " + RETURN_WINDOW_DAYS + " Tagen nach der Bestellung möglich.");
+        }
+
+        return ReturnResponse.from(this.returnsRepository.save(new ReturnRequestEntity(orderItem, returnReason)));
     }
 
 
     @Transactional
-    public ReturnRequestEntity findByIdAndCustomerId(UUID id, String authHeader)
+    public ReturnResponse findByIdAndCustomerId(UUID id, String authHeader)
     {
         User user = authorizeUser(authHeader);
 
@@ -105,7 +114,7 @@ public class ReturnsService
 
         if (user.id().compareTo(rr.getOrderItem().getShopOrder().getCustomer().getId()) == 0)
         {
-            return rr;
+            return ReturnResponse.from(rr);
         }
         else
         {

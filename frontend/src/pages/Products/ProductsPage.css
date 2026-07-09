@@ -24,6 +24,8 @@
 .products-sidebar-area {
   position: sticky;
   top: calc(var(--header-h, 74px) + 20px);
+  max-height: calc(100vh - var(--header-h, 74px) - 40px);
+  overflow-y: auto;
 }
 
 .products-content {

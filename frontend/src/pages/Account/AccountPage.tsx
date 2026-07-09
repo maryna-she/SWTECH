@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import HomeHeader from '../Home/HomeHeader';
 import { homeDe } from '../Home/home.de';
@@ -9,6 +9,8 @@ import useLanguage from '../../context/useLanguage';
 import {
   changePassword,
   deleteAccount,
+  removeAvatar as deleteAvatarOnServer,
+  setAvatar as saveAvatarOnServer,
   updateProfile,
 } from '../../services/authService';
 import { getMyOrders } from '../../services/orderService';
@@ -21,7 +23,6 @@ import './AccountPage.css';
 
 type Feedback = { type: 'ok' | 'err'; text: string } | null;
 
-const AVATAR_KEY_PREFIX = 'accountAvatar:';
 const AVATAR_SIZE = 160;
 
 const errStatus = (error: unknown): number | undefined =>
@@ -84,10 +85,8 @@ const AccountPage = () => {
   const text = language === 'de' ? accountDe : accountEn;
   const locale = language === 'de' ? 'de-DE' : 'en-US';
 
-  // Profile photo (stored locally on this device; no backend field yet)
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(() =>
-    user?.id ? localStorage.getItem(AVATAR_KEY_PREFIX + user.id) : null,
-  );
+  // Profile photo — now stored on the server, so it follows the account everywhere.
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl ?? null);
 
   // Profile editing
   const [editing, setEditing] = useState(false);
@@ -111,7 +110,7 @@ const AccountPage = () => {
 
   // Returns
   const [returns, setReturns] = useState<ReturnRequest[]>([]);
-  const [returnItemId, setReturnItemId] = useState<number | null>(null);
+  const [returnItemId, setReturnItemId] = useState<string | null>(null);
   const [returnReason, setReturnReason] = useState('');
   const [returnMsg, setReturnMsg] = useState<Feedback>(null);
   const [submittingReturn, setSubmittingReturn] = useState(false);
@@ -189,6 +188,10 @@ const AccountPage = () => {
     }
   };
 
+  const RETURN_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+  const withinReturnWindow = (createdAt: string) =>
+    Date.now() - new Date(createdAt).getTime() <= RETURN_WINDOW_MS;
+
   const returnStatusLabel = (status: ReturnStatus) => {
     switch (status) {
       case 'PENDING':
@@ -210,17 +213,27 @@ const AccountPage = () => {
     event.target.value = '';
     if (!file || !user?.id) return;
     const dataUrl = await readAvatarFile(file);
-    localStorage.setItem(AVATAR_KEY_PREFIX + user.id, dataUrl);
-    setAvatarUrl(dataUrl);
+    try {
+      const updated = await saveAvatarOnServer(dataUrl);
+      if (token) loginUser(token, updated);
+      setAvatarUrl(updated.avatarUrl ?? dataUrl);
+    } catch {
+      /* ignore — avatar simply stays unchanged on failure */
+    }
   };
 
-  const handleAvatarRemove = () => {
+  const handleAvatarRemove = async () => {
     if (!user?.id) return;
-    localStorage.removeItem(AVATAR_KEY_PREFIX + user.id);
-    setAvatarUrl(null);
+    try {
+      const updated = await deleteAvatarOnServer();
+      if (token) loginUser(token, updated);
+      setAvatarUrl(null);
+    } catch {
+      /* ignore */
+    }
   };
 
-  const startReturn = (itemId: number) => {
+  const startReturn = (itemId: string) => {
     setReturnItemId(itemId);
     setReturnReason('');
     setReturnMsg(null);
@@ -232,7 +245,7 @@ const AccountPage = () => {
     setReturnMsg(null);
   };
 
-  const submitReturn = async (orderId: number, itemId: number) => {
+  const submitReturn = async (itemId: string) => {
     if (!returnReason.trim()) {
       setReturnMsg({ type: 'err', text: text.returnReasonMissing });
       return;
@@ -240,7 +253,7 @@ const AccountPage = () => {
     setSubmittingReturn(true);
     setReturnMsg(null);
     try {
-      const created = await requestReturn(orderId, itemId, returnReason.trim());
+      const created = await requestReturn(itemId, returnReason.trim());
       setReturns((prev) => [...prev, created]);
       setReturnItemId(null);
       setReturnReason('');
@@ -365,6 +378,11 @@ const AccountPage = () => {
             <a href="#account-password" className="account-nav__item">{text.passwordLabel}</a>
             <a href="#account-orders" className="account-nav__item">{text.ordersLabel}</a>
             <a href="#account-security" className="account-nav__item">{text.securityLabel}</a>
+            {user?.role === 'ADMIN' && (
+              <Link to="/admin" className="account-nav__item account-nav__item--admin">
+                {text.adminLabel}
+              </Link>
+            )}
           </nav>
 
           <button type="button" className="account-sidebar__logout" onClick={handleLogout}>
@@ -589,29 +607,33 @@ const AccountPage = () => {
                     </div>
                     <ul className="account-order__items">
                       {order.items.map((item) => {
-                        const existingReturn = returns.find((r) => r.orderItem?.id === item.id);
+                        const existingReturn = returns.find((r) => r.orderItemId === item.id);
                         return (
-                          <li key={item.id}>
+                          <li key={item.productId}>
                             <div className="account-order-item__row">
                               <span>
                                 {item.quantity} × {item.productName ?? '—'}
                               </span>
-                              <span>{formatPrice(item.subtotal)}</span>
+                              <span>{formatPrice(item.subTotal)}</span>
                             </div>
 
-                            {order.status === 'SHIPPED' && (
+                            {order.status !== 'CANCELLED' && (
                               existingReturn ? (
                                 <span
                                   className={`account-return-status account-return-status--${existingReturn.returnStatus.toLowerCase()}`}
                                 >
                                   {returnStatusLabel(existingReturn.returnStatus)}
                                 </span>
+                              ) : !withinReturnWindow(order.createdAt) ? (
+                                <span className="account-return-status account-return-status--expired">
+                                  {text.returnExpired}
+                                </span>
                               ) : returnItemId === item.id ? (
                                 <form
                                   className="account-return-form"
                                   onSubmit={(event) => {
                                     event.preventDefault();
-                                    submitReturn(order.id, item.id);
+                                    submitReturn(item.id);
                                   }}
                                 >
                                   <input

@@ -43,6 +43,28 @@ public class ProductEntity {
     @Column(nullable = false)
     private Integer stockQuantity;
 
+    // ── Bilingual + structured product data (managed via the admin panel) ──
+    // Lists are stored as delimited text to keep everything in one table:
+    // categories are comma-separated; image URLs and specs are newline-separated.
+
+    @Column(name = "name_de")
+    private String nameDe;
+
+    @Column(name = "description_de", columnDefinition = "TEXT")
+    private String descriptionDe;
+
+    @Column(name = "categories")
+    private String categories;
+
+    @Column(name = "image_urls", columnDefinition = "TEXT")
+    private String imageUrls;
+
+    @Column(name = "details_en", columnDefinition = "TEXT")
+    private String detailsEn;
+
+    @Column(name = "details_de", columnDefinition = "TEXT")
+    private String detailsDe;
+
 //    /*
 //    Implementiert einen Mechanismus des optimistischen Sperrens (Optimistic Locking),
 //    der Race Conditions verhindert, wenn mehrere Transaktionen denselben Datensatz gleichzeitig ändern.

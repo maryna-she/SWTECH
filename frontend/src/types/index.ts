@@ -19,6 +19,7 @@ export interface User {
   email: string;
   name: string;
   role: 'CUSTOMER' | 'ADMIN';
+  avatarUrl?: string | null;
 }
 
 export interface BackendUser {
@@ -28,5 +29,6 @@ export interface BackendUser {
   email: string;
   role: 'CUSTOMER' | 'ADMIN';
   isDeleted: boolean;
+  avatarUrl?: string | null;
 }
 
