@@ -1,13 +1,16 @@
 package com.shopproject.order.dto;
 
+import com.shopproject.order.OrderStatus;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 public record OrderResponse(
-        Long id,
+        UUID id,
         LocalDateTime createdAt,
-        String status,
+        OrderStatus status,
         BigDecimal totalPrice,
         List<OrderItemResponse> items
 ) {

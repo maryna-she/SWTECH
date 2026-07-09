@@ -1,7 +1,10 @@
 package com.shopproject.order;
 
+import com.shopproject.billing.DeliveryAddressEntity;
 import com.shopproject.user.model.UserEntity;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -9,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+@Setter
+@Getter
 @Entity
 @Table(name = "shop_orders")
 public class ShopOrder {
@@ -26,12 +31,17 @@ public class ShopOrder {
     )
     private UserEntity customer;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_address_id")
+    private DeliveryAddressEntity deliveryAddress;
+
     private LocalDateTime createdAt;
 
     @Enumerated(EnumType.STRING)
     private OrderStatus orderStatus;
 
     private BigDecimal totalPrice;
+
     @OneToMany(mappedBy = "shopOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItem> items = new ArrayList<>();
 
@@ -39,50 +49,6 @@ public class ShopOrder {
         this.createdAt = LocalDateTime.now();
         this.orderStatus = OrderStatus.CREATED;
         this.totalPrice = BigDecimal.ZERO;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public UserEntity getCustomer() {
-        return customer;
-    }
-
-    public void setCustomer(UserEntity customer) {
-        this.customer = customer;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public OrderStatus getOrderStatus() {
-        return orderStatus;
-    }
-
-    public void setOrderStatus(OrderStatus orderStatus) {
-        this.orderStatus = orderStatus;
-    }
-
-    public BigDecimal getTotalPrice() {
-        return totalPrice;
-    }
-
-    public void setTotalPrice(BigDecimal totalPrice) {
-        this.totalPrice = totalPrice;
-    }
-
-    public List<OrderItem> getItems(){
-        return items;
-    }
-
-    public void setItems(List<OrderItem> items) {
-        this.items = items;
     }
 
     public void addItem(OrderItem item){

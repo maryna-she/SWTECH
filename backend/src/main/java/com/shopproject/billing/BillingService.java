@@ -1,11 +1,12 @@
 package com.shopproject.billing;
 
+import com.shopproject.billing.dto.DeliveryAddressRequest;
 import com.shopproject.exception.UnauthorizedException;
 import com.shopproject.user.model.User;
 import com.shopproject.user.service.AuthService;
 import jakarta.validation.constraints.NotNull;
-import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -57,5 +58,21 @@ public class BillingService {
         {
             return user;
         }
+    }
+
+    @Transactional
+    public DeliveryAddressEntity createDeliveryAddress(String authHeader, DeliveryAddressRequest request) {
+        User user = authService.getCurrentUser(authHeader);
+
+        DeliveryAddressEntity newAddress = new DeliveryAddressEntity(
+                request.firstName(),
+                request.lastName(),
+                request.streetHouseNumber(),
+                request.postalCode(),
+                request.country(),
+                user.id()
+        );
+
+        return deliveryAddressRepository.save(newAddress);
     }
 }
