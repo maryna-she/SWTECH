@@ -9,6 +9,8 @@ import useLanguage from '../../context/useLanguage';
 import {
   changePassword,
   deleteAccount,
+  removeAvatar as deleteAvatarOnServer,
+  setAvatar as saveAvatarOnServer,
   updateProfile,
 } from '../../services/authService';
 import { getMyOrders } from '../../services/orderService';
@@ -21,7 +23,6 @@ import './AccountPage.css';
 
 type Feedback = { type: 'ok' | 'err'; text: string } | null;
 
-const AVATAR_KEY_PREFIX = 'accountAvatar:';
 const AVATAR_SIZE = 160;
 
 const errStatus = (error: unknown): number | undefined =>
@@ -84,10 +85,8 @@ const AccountPage = () => {
   const text = language === 'de' ? accountDe : accountEn;
   const locale = language === 'de' ? 'de-DE' : 'en-US';
 
-  // Profile photo (stored locally on this device; no backend field yet)
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(() =>
-    user?.id ? localStorage.getItem(AVATAR_KEY_PREFIX + user.id) : null,
-  );
+  // Profile photo — now stored on the server, so it follows the account everywhere.
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user?.avatarUrl ?? null);
 
   // Profile editing
   const [editing, setEditing] = useState(false);
@@ -210,14 +209,24 @@ const AccountPage = () => {
     event.target.value = '';
     if (!file || !user?.id) return;
     const dataUrl = await readAvatarFile(file);
-    localStorage.setItem(AVATAR_KEY_PREFIX + user.id, dataUrl);
-    setAvatarUrl(dataUrl);
+    try {
+      const updated = await saveAvatarOnServer(dataUrl);
+      if (token) loginUser(token, updated);
+      setAvatarUrl(updated.avatarUrl ?? dataUrl);
+    } catch {
+      /* ignore — avatar simply stays unchanged on failure */
+    }
   };
 
-  const handleAvatarRemove = () => {
+  const handleAvatarRemove = async () => {
     if (!user?.id) return;
-    localStorage.removeItem(AVATAR_KEY_PREFIX + user.id);
-    setAvatarUrl(null);
+    try {
+      const updated = await deleteAvatarOnServer();
+      if (token) loginUser(token, updated);
+      setAvatarUrl(null);
+    } catch {
+      /* ignore */
+    }
   };
 
   const startReturn = (itemId: number) => {

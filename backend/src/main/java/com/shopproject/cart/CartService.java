@@ -8,20 +8,28 @@
 package com.shopproject.cart;
 
 import com.shopproject.exception.ResourceNotFoundException;
+import com.shopproject.products.ProductEntity;
+import com.shopproject.products.ProductsRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 class CartService {
     private static final Logger log = LoggerFactory.getLogger(CartService.class);
     private final CartRepository repository;
+    private final ProductsRepository productsRepository;
     private final CartMapper mapper;
 
-    public CartService(CartRepository repository, CartMapper mapper) {
+    public CartService(CartRepository repository, ProductsRepository productsRepository, CartMapper mapper) {
         this.repository = repository;
+        this.productsRepository = productsRepository;
         this.mapper = mapper;
     }
 
@@ -30,7 +38,7 @@ class CartService {
         CartEntity cartEntity = repository.findByUserId(userId)
                 .orElseGet(() -> new CartEntity(null, userId));
 
-        return mapper.toDomain(cartEntity);
+        return toDomainWithoutOrphans(cartEntity);
     }
 
     @Transactional
@@ -46,7 +54,7 @@ class CartService {
                 );
 
         CartEntity savedCart = repository.save(cartEntity);
-        return mapper.toDomain(savedCart);
+        return toDomainWithoutOrphans(savedCart);
     }
 
     @Transactional
@@ -61,7 +69,7 @@ class CartService {
                         () -> cartEntity.addItem(new CartItemEntity(null, productId, exactQuantity))
                 );
 
-        return mapper.toDomain(repository.save(cartEntity));
+        return toDomainWithoutOrphans(repository.save(cartEntity));
     }
 
     @Transactional
@@ -71,11 +79,43 @@ class CartService {
 
         cartEntity.getItems().removeIf(item -> item.getProductId().equals(productId));
 
-        return mapper.toDomain(repository.save(cartEntity));
+        return toDomainWithoutOrphans(repository.save(cartEntity));
     }
 
     private CartEntity getOrCreateCart(UUID userId) {
         return repository.findByUserId(userId)
                 .orElseGet(() -> repository.save(new CartEntity(null, userId)));
+    }
+
+    /**
+     * Bildet den Warenkorb auf das Domänenmodell ab und lässt dabei verwaiste Positionen
+     * (Produkt existiert nicht mehr) aus der Antwort weg. Der Datenbestand wird dabei
+     * NICHT verändert – so bleiben die gespeicherten Positionen erhalten, während der
+     * Warenkorb-Zähler nur zählt, was tatsächlich angezeigt werden kann.
+     */
+    private Cart toDomainWithoutOrphans(CartEntity cartEntity) {
+        Cart cart = mapper.toDomain(cartEntity);
+
+        List<UUID> productIds = cart.items().stream()
+                .map(CartItem::productId)
+                .toList();
+
+        if (productIds.isEmpty()) {
+            return cart;
+        }
+
+        Set<UUID> existingProductIds = productsRepository.findAllById(productIds).stream()
+                .map(ProductEntity::getId)
+                .collect(Collectors.toSet());
+
+        List<CartItem> visibleItems = cart.items().stream()
+                .filter(item -> existingProductIds.contains(item.productId()))
+                .toList();
+
+        if (visibleItems.size() == cart.items().size()) {
+            return cart;
+        }
+
+        return new Cart(cart.id(), cart.userId(), visibleItems);
     }
 }

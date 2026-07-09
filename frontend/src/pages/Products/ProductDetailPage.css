@@ -635,6 +635,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.rv-card__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .rv-card__meta {
@@ -944,6 +952,16 @@
   border-color: var(--color-secondary);
   box-shadow: 0 0 0 3px var(--color-secondary-soft);
   outline: none;
+}
+
+.rv-form__error {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 
 .rv-form__submit {

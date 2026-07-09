@@ -13,14 +13,20 @@ export const useProductCatalog = () => {
       .then((backendProducts) => {
         if (!isMounted) return;
 
-        // Merge backend UUIDs into the static product list so cart operations
-        // use the correct server-side IDs. Static data is always the display source.
+        // Merge server-side data into the static product list. Static data drives
+        // the display copy, but the backend owns the id (for cart operations) and
+        // the real review rating + count.
         const merged = staticProducts.map((staticProduct) => {
           const backendMatch = backendProducts.find(
             (b) => b.title.en === staticProduct.title.en,
           );
           return backendMatch
-            ? { ...staticProduct, id: backendMatch.id }
+            ? {
+                ...staticProduct,
+                id: backendMatch.id,
+                rating: backendMatch.rating,
+                reviewCount: backendMatch.reviewCount,
+              }
             : staticProduct;
         });
 

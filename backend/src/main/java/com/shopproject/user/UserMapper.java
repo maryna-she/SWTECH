@@ -20,7 +20,8 @@ public class UserMapper {
                 entity.getLastName(),
                 entity.getEmail(),
                 entity.getRole(),
-                entity.isDeleted()
+                entity.isDeleted(),
+                entity.getAvatarUrl()
         );
     }
 }

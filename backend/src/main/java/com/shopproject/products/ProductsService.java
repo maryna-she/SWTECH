@@ -8,13 +8,17 @@
 package com.shopproject.products;
 
 import com.shopproject.exception.ResourceNotFoundException;
+import com.shopproject.review.ReviewRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Die Geschäftslogikschicht (Service Layer).
@@ -25,10 +29,12 @@ import java.util.UUID;
 public class ProductsService {
     private static final Logger log = LoggerFactory.getLogger(ProductsService.class);
     private final ProductsRepository repository;
+    private final ReviewRepository reviewRepository;
     private final ProductMapper mapper;
 
-    public ProductsService(ProductsRepository repository, ProductMapper mapper) {
+    public ProductsService(ProductsRepository repository, ReviewRepository reviewRepository, ProductMapper mapper) {
         this.repository = repository;
+        this.reviewRepository = reviewRepository;
         this.mapper = mapper;
     }
 
@@ -36,7 +42,11 @@ public class ProductsService {
         ProductEntity productEntity = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Not found product by id = " + id));
 
-        return mapper.toDomain(productEntity);
+        return mapper.toDomain(
+                productEntity,
+                reviewRepository.averageRatingByProductId(id),
+                reviewRepository.countByProductId(id)
+        );
     }
 
     public List<Product> searchAllByFilter(ProductSearchFilter filter) {
@@ -54,8 +64,18 @@ public class ProductsService {
                 pageable
         );
 
+        // Bewertungsstatistik für alle Produkte in einer Abfrage laden (vermeidet N+1).
+        Map<UUID, ReviewRepository.RatingSummary> ratings = reviewRepository.aggregateRatings()
+                .stream()
+                .collect(Collectors.toMap(ReviewRepository.RatingSummary::getProductId, Function.identity()));
+
         return allEntities.stream()
-                .map(mapper::toDomain)
+                .map(entity -> {
+                    ReviewRepository.RatingSummary summary = ratings.get(entity.getId());
+                    Double average = summary != null ? summary.getAverage() : null;
+                    long count = summary != null ? summary.getCount() : 0L;
+                    return mapper.toDomain(entity, average, count);
+                })
                 .toList();
     }
 }

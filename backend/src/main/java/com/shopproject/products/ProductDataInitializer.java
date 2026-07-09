@@ -23,9 +23,8 @@ class ProductDataInitializer implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        repository.deleteAll();
-
-        repository.saveAll(List.of(
+        // Seed-Katalog. Der Name dient als natürlicher Schlüssel, um Duplikate zu vermeiden.
+        List<ProductEntity> seedProducts = List.of(
                 // Hiking
                 new ProductEntity(null, "Trailhead 38L Backpack", "Light 38-liter backpack for day hikes and weekend routes.", BigDecimal.valueOf(129), 15),
                 new ProductEntity(null, "Peak 3-Layer Shell Jacket", "Fully waterproof hardshell for demanding mountain conditions.", BigDecimal.valueOf(219), 10),
@@ -44,6 +43,16 @@ class ProductDataInitializer implements CommandLineRunner {
                 new ProductEntity(null, "Classic Longboard 9'0\"", "Traditional single-fin longboard for noseriding.", BigDecimal.valueOf(699), 4),
                 new ProductEntity(null, "Surf & Dry Backpack 30L", "Waterproof shell with insulated wetsuit compartment.", BigDecimal.valueOf(89), 18),
                 new ProductEntity(null, "Pro Surf Leash 6'", "6 mm thin leash with double swivel, minimal drag in the water.", BigDecimal.valueOf(39), 42)
-        ));
+        );
+
+        // Nur fehlende Produkte einfügen. Bestehende Datensätze (und ihre IDs) bleiben erhalten,
+        // sodass Referenzen aus Warenkorb/Wunschliste über Neustarts hinweg stabil bleiben.
+        List<ProductEntity> missing = seedProducts.stream()
+                .filter(product -> !repository.existsByName(product.getName()))
+                .toList();
+
+        if (!missing.isEmpty()) {
+            repository.saveAll(missing);
+        }
     }
 }

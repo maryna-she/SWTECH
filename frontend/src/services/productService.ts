@@ -8,6 +8,8 @@ interface BackendProduct {
   description: string;
   price: number;
   stockQuantity: number;
+  averageRating: number | null;
+  reviewCount: number;
 }
 
 const formatPrice = (price: number) =>
@@ -16,6 +18,10 @@ const formatPrice = (price: number) =>
     currency: 'EUR',
     maximumFractionDigits: 0,
   }).format(price);
+
+// The rating comes from real reviews now; "0" when the product has none yet.
+const formatRating = (average: number | null) =>
+  average != null ? average.toFixed(1) : '0';
 
 const toProduct = (backend: BackendProduct): Product => {
   const matched = staticProducts.find(
@@ -27,6 +33,8 @@ const toProduct = (backend: BackendProduct): Product => {
       ...matched,
       id: backend.id,
       price: formatPrice(backend.price),
+      rating: formatRating(backend.averageRating),
+      reviewCount: backend.reviewCount,
     };
   }
 
@@ -35,7 +43,8 @@ const toProduct = (backend: BackendProduct): Product => {
     id: backend.id,
     categories: ['hiking'],
     price: formatPrice(backend.price),
-    rating: '4.5',
+    rating: formatRating(backend.averageRating),
+    reviewCount: backend.reviewCount,
     accent: '#2f6f4f',
     images: ['https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80'],
     title: { de: backend.name, en: backend.name },

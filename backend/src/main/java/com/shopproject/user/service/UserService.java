@@ -94,6 +94,16 @@ public class UserService {
     }
 
     @Transactional
+    public User updateAvatar(UUID userId, String avatarUrl) {
+        UserEntity user = repository.findByIdAndIsDeletedFalse(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        // Leerer Wert entfernt das Foto.
+        user.setAvatarUrl(avatarUrl == null || avatarUrl.isBlank() ? null : avatarUrl);
+        return mapper.toDomain(repository.save(user));
+    }
+
+    @Transactional
     public void changePassword(UUID userId, ChangePasswordRequest request) {
         log.info("Attempting to change password for user with id: {}", userId);
 

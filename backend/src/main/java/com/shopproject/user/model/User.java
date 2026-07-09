@@ -15,5 +15,6 @@ public record User(
     String lastName,
     String email,
     UserRole role,
-    boolean isDeleted
+    boolean isDeleted,
+    String avatarUrl
 ){}

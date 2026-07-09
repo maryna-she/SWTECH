@@ -17,13 +17,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class ProductMapper {
 
-    public Product toDomain(ProductEntity productEntity) {
+    public Product toDomain(ProductEntity productEntity, Double averageRating, long reviewCount) {
         return new Product(
                 productEntity.getId(),
                 productEntity.getName(),
                 productEntity.getDescription(),
                 productEntity.getPrice(),
-                productEntity.getStockQuantity()
+                productEntity.getStockQuantity(),
+                averageRating,
+                reviewCount
         );
     }
 

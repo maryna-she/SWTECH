@@ -47,6 +47,11 @@ public class UserEntity {
     @Column(nullable = false)
     private boolean isDeleted;
 
+    // Profilfoto als Data-URL. LONGTEXT, da Base64-Bilder die TEXT-Grenze überschreiten.
+    @Setter
+    @Column(name = "avatar_url", columnDefinition = "LONGTEXT")
+    private String avatarUrl;
+
     public UserEntity(UUID id, String firstName, String lastName, String email, String passwordHashed, UserRole role, boolean isDeleted) {
         this.id = id;
         this.firstName = firstName;

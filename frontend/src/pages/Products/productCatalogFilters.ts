@@ -6,11 +6,10 @@ export type ProductSort = 'featured' | 'priceAsc' | 'ratingDesc';
 export const PRICE_MAX = 800;
 
 export interface ProductFilterState {
-  category: ProductCategoryFilter;
+  categories: ProductCategory[];
   query: string;
   sort: ProductSort;
   priceMax: number;
-  minRating: number;
 }
 
 const readPrice = (price: string) => Number.parseFloat(price.replace(',', '.'));
@@ -26,7 +25,8 @@ export const filterProducts = (
   return products
     .filter((product) => {
       const matchesCategory =
-        filters.category === 'all' || product.categories.includes(filters.category);
+        filters.categories.length === 0 ||
+        product.categories.some((cat) => filters.categories.includes(cat));
       const searchable = [
         product.title[language],
         product.shortText[language],
@@ -38,10 +38,7 @@ export const filterProducts = (
       const price = readPrice(product.price);
       const matchesPrice = price <= filters.priceMax;
 
-      const rating = readRating(product.rating);
-      const matchesRating = rating >= filters.minRating;
-
-      return matchesCategory && matchesPrice && matchesRating && (!query || searchable.includes(query));
+      return matchesCategory && matchesPrice && (!query || searchable.includes(query));
     })
     .sort((left, right) => {
       if (filters.sort === 'priceAsc') {

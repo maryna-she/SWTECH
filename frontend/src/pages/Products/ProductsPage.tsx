@@ -13,7 +13,8 @@ import {
   type ProductCategoryFilter,
   type ProductSort,
 } from './productCatalogFilters';
-import { readCategoryFromUrl } from './productCategoryUrl';
+import type { ProductCategory } from './products';
+import { readCategoriesFromUrl } from './productCategoryUrl';
 import { productsDe } from './products.de';
 import { productsEn } from './products.en';
 import { useProductCatalog } from './useProductCatalog';
@@ -22,11 +23,10 @@ import './ProductsPage.css';
 const ProductsPage = () => {
   const { language, changeLanguage } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
-  const category = readCategoryFromUrl(searchParams.get('category'));
+  const selectedCategories = readCategoriesFromUrl(searchParams.get('category'));
   const query = searchParams.get('q') ?? '';
   const [sort, setSort] = useState<ProductSort>('featured');
   const [priceMax, setPriceMax] = useState(PRICE_MAX);
-  const [minRating, setMinRating] = useState(0);
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
   const { products, isLoading } = useProductCatalog();
@@ -46,38 +46,44 @@ const ProductsPage = () => {
   );
 
   const visibleProducts = useMemo(
-    () => filterProducts(products, { category, query, sort, priceMax, minRating }, language),
-    [category, language, products, query, sort, priceMax, minRating],
+    () => filterProducts(products, { categories: selectedCategories, query, sort, priceMax }, language),
+    [selectedCategories, language, products, query, sort, priceMax],
   );
 
-  const updateParams = (
-    changes: { category?: ProductCategoryFilter; query?: string },
-    options?: { replace?: boolean },
-  ) => {
-    const next = new URLSearchParams(searchParams);
-    if ('category' in changes) {
-      if (!changes.category || changes.category === 'all') next.delete('category');
-      else next.set('category', changes.category);
-    }
-    if ('query' in changes) {
-      if (changes.query) next.set('q', changes.query);
-      else next.delete('q');
-    }
-    setSearchParams(next, options);
-  };
-
-  const changeCategory = (nextCategory: ProductCategoryFilter) => {
-    updateParams({ category: nextCategory });
+  // 'all' clears the selection; any other category is toggled in/out of the set.
+  // Reads from the latest params (functional updater) so rapid successive clicks
+  // accumulate correctly instead of racing on a stale render snapshot.
+  const toggleCategory = (cat: ProductCategoryFilter) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      const current = readCategoriesFromUrl(prev.get('category'));
+      const updated =
+        cat === 'all'
+          ? []
+          : current.includes(cat)
+            ? current.filter((c) => c !== cat)
+            : [...current, cat];
+      if (updated.length === 0) next.delete('category');
+      else next.set('category', updated.join(','));
+      return next;
+    });
   };
 
   const setQuery = (value: string) => {
-    updateParams({ query: value }, { replace: true });
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value) next.set('q', value);
+        else next.delete('q');
+        return next;
+      },
+      { replace: true },
+    );
   };
 
   const handleReset = () => {
     setSearchParams({});
     setPriceMax(PRICE_MAX);
-    setMinRating(0);
   };
 
   return (
@@ -88,13 +94,11 @@ const ProductsPage = () => {
         <div className="products-sidebar-area">
           <ProductSidebar
             text={text}
-            activeCategory={category}
+            activeCategories={selectedCategories}
             counts={collectionCounts}
             priceMax={priceMax}
-            minRating={minRating}
-            onCategoryChange={changeCategory}
+            onToggleCategory={toggleCategory}
             onPriceMaxChange={setPriceMax}
-            onMinRatingChange={setMinRating}
             onReset={handleReset}
           />
         </div>
@@ -111,24 +115,18 @@ const ProductsPage = () => {
             onViewChange={setViewMode}
           />
 
-          {(category !== 'all' || priceMax < PRICE_MAX || minRating > 0) && (
+          {(selectedCategories.length > 0 || priceMax < PRICE_MAX) && (
             <div className="products-chips" role="list" aria-label="Active filters">
-              {category !== 'all' && (
-                <span className="products-chip" role="listitem">
-                  {text.categories[category as keyof typeof text.categories]}
-                  <button type="button" onClick={() => changeCategory('all')} aria-label="Remove category filter">×</button>
+              {selectedCategories.map((cat) => (
+                <span key={cat} className="products-chip" role="listitem">
+                  {text.categories[cat]}
+                  <button type="button" onClick={() => toggleCategory(cat)} aria-label="Remove category filter">×</button>
                 </span>
-              )}
+              ))}
               {priceMax < PRICE_MAX && (
                 <span className="products-chip" role="listitem">
                   {text.priceUpTo(priceMax)}
                   <button type="button" onClick={() => setPriceMax(PRICE_MAX)} aria-label="Remove price filter">×</button>
-                </span>
-              )}
-              {minRating > 0 && (
-                <span className="products-chip" role="listitem">
-                  ★ {minRating}+
-                  <button type="button" onClick={() => setMinRating(0)} aria-label="Remove rating filter">×</button>
                 </span>
               )}
             </div>

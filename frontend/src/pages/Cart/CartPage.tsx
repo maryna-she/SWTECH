@@ -8,11 +8,14 @@ import ProductVisual from '../Products/ProductVisual';
 import { useProductCatalog } from '../Products/useProductCatalog';
 import { cartDe } from './cart.de';
 import { cartEn } from './cart.en';
-import { createCartLines, formatEuro, parseEuroPrice } from './cartTotals';
+import {
+  createCartLines,
+  computeCartSummary,
+  formatEuro,
+  parseEuroPrice,
+  FREE_SHIPPING_THRESHOLD,
+} from './cartTotals';
 import './CartPage.css';
-
-const SHIPPING_PRICE = 8;
-const FREE_SHIPPING_THRESHOLD = 150;
 
 const TrashIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -29,11 +32,7 @@ const CartPage = () => {
   const headerText = language === 'de' ? homeDe : homeEn;
   const text = language === 'de' ? cartDe : cartEn;
   const lines = createCartLines(items, products);
-  const subtotal = lines.reduce((sum, line) => sum + line.lineTotal, 0);
-  const totalCount = lines.reduce((sum, line) => sum + line.quantity, 0);
-  const freeShipping = subtotal >= FREE_SHIPPING_THRESHOLD;
-  const shipping = subtotal > 0 && !freeShipping ? SHIPPING_PRICE : 0;
-  const total = subtotal + shipping;
+  const { subtotal, totalCount, freeShipping, shipping, total } = computeCartSummary(lines);
   const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
@@ -164,9 +163,9 @@ const CartPage = () => {
                 </div>
               )}
 
-              <button type="button" className="cart-summary__checkout">
+              <Link to="/checkout" className="cart-summary__checkout">
                 {text.checkout}
-              </button>
+              </Link>
               <p className="cart-summary__secure">{text.secure}</p>
             </aside>
           </div>

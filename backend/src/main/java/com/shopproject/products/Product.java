@@ -19,6 +19,8 @@ public record Product(
         String name,
         String description,
         BigDecimal price,
-        Integer stockQuantity
+        Integer stockQuantity,
+        Double averageRating,
+        long reviewCount
 ) {
 }

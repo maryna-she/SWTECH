@@ -4,7 +4,10 @@ export interface Product {
   id: string;
   categories: ProductCategory[];
   price: string;
+  /** Average rating from real reviews, formatted (e.g. "4.5"). "0" when none. */
   rating: string;
+  /** Number of reviews the rating is based on. 0 (or undefined) means no reviews yet. */
+  reviewCount?: number;
   accent: string;
   images: string[];
   title: {
