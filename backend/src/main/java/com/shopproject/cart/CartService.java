@@ -21,7 +21,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
-class CartService {
+public class CartService {
     private static final Logger log = LoggerFactory.getLogger(CartService.class);
     private final CartRepository repository;
     private final ProductsRepository productsRepository;

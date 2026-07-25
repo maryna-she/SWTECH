@@ -1,10 +1,13 @@
-package com.shopproject.cart;
+package com.shopproject;
 
+import com.shopproject.cart.CartController;
+import com.shopproject.cart.CartService;
+import com.shopproject.security.token.JwtTokenProvider;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -21,9 +24,11 @@ import java.util.UUID;
 class CartControllerTest {
     @Autowired
     private MockMvc mockMvc;
-    @MockBean
+    @MockitoBean
     private CartService cartService;
 
+    @MockitoBean
+    private JwtTokenProvider jwtTokenProvider;
     /**
      * T-16 UC-10: Artikelstückzahl einstellen (Fehlerfall bei negativer Menge).
      */
@@ -50,5 +55,4 @@ class CartControllerTest {
                         .param("quantity", "0"))
                 .andExpect(status().isBadRequest());
     }
-}
 }

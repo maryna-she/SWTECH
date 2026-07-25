@@ -1,5 +1,6 @@
-package com.shopproject.cart;
+package com.shopproject;
 
+import com.shopproject.cart.*;
 import com.shopproject.exception.ResourceNotFoundException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -146,14 +147,11 @@ class CartServiceTest {
  * T-18 UC-11: Warenkorb einsehen (leerer Warenkorb).
  */
     @Test
-    @DisplayName("T-18: Leeren Warenkorb initialisieren und abrufen, wenn noch keiner
-    existiert")
-
+    @DisplayName("T-18: Leeren Warenkorb initialisieren und abrufen, wenn noch keiner existiert")
     void getCartByUserId_CartDoesNotExist_ReturnEmptyCart() {
         when(repository.findByUserId(userId)).thenReturn(Optional.empty());
         when(mapper.toDomain(any(CartEntity.class))).thenReturn(expectedCart);
         Cart result = cartService.getCartByUserId(userId);
-        assertNotNull(result);
-        verify(mapper).toDomain(argThat(entity -> entity.getItems().isEmpty()));
+        assertNotNull(result);verify(mapper).toDomain(argThat((CartEntity entity) -> entity.getItems().isEmpty()));
     }
 }

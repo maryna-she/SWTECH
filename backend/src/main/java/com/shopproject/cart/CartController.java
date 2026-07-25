@@ -26,7 +26,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/users/{userId}/cart")
 @Validated
-class CartController {
+public class CartController {
     private static final Logger log = LoggerFactory.getLogger(CartController.class);
 
     private final CartService cartService;

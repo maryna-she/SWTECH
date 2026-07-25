@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.stream.Collectors;
 
 @Component
-class CartMapper {
+public class CartMapper {
     public Cart toDomain(CartEntity cartEntity) {
         var items = cartEntity.getItems().stream()
                 .map(this::toDomain)
