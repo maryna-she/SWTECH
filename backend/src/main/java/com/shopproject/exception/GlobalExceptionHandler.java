@@ -8,10 +8,12 @@
 package com.shopproject.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -66,6 +68,12 @@ class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleGenericException(Exception ex, HttpServletRequest request) {
         log.error("Unhandled server error: {} - Path: {}", ex.getMessage(), request.getRequestURI(), ex);
         return createResponse(HttpStatus.INTERNAL_SERVER_ERROR, "Internal server error occurred", request.getRequestURI());
+    }
+
+    @ExceptionHandler({ConstraintViolationException.class, MethodArgumentNotValidException.class})
+    public ResponseEntity<ErrorResponse> handleValidationException(Exception ex, HttpServletRequest request) {
+        log.warn("Validation error: {} - Path: {}", ex.getMessage(), request.getRequestURI());
+        return createResponse(HttpStatus.BAD_REQUEST, "Ungültige Eingabedaten", request.getRequestURI());
     }
 
     private ResponseEntity<ErrorResponse> createResponse(HttpStatus status, String message, String path) {

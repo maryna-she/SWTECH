@@ -43,6 +43,9 @@ class CartService {
 
     @Transactional
     public Cart addQuantityToItem(UUID userId, UUID productId, Integer quantity) {
+        if (quantity == null || quantity <= 0) {
+            throw new IllegalArgumentException("Die Menge muss größer als 0 sein.");
+        }
         CartEntity cartEntity = getOrCreateCart(userId);
 
         cartEntity.getItems().stream()
@@ -59,6 +62,9 @@ class CartService {
 
     @Transactional
     public Cart setExactQuantity(UUID userId, UUID productId, Integer exactQuantity) {
+        if (exactQuantity == null || exactQuantity <= 0) {
+            throw new IllegalArgumentException("Die Menge muss größer als 0 sein.");
+        }
         CartEntity cartEntity = getOrCreateCart(userId);
 
         cartEntity.getItems().stream()
