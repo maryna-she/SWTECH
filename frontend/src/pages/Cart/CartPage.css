@@ -363,6 +363,9 @@
 /* ── Summary actions ─────────────────── */
 
 .cart-summary__checkout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   min-height: 48px;
   margin-top: 20px;
@@ -373,6 +376,7 @@
   font: inherit;
   font-weight: 800;
   letter-spacing: 0.01em;
+  text-decoration: none;
   cursor: pointer;
   transition: background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
 }

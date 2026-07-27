@@ -2,13 +2,17 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import type { ProductText } from './products.en';
-import { deleteUserReview, loadReviews, saveReview, updateUserReview, type Review } from './reviewsData';
+import { createReview, deleteReview, updateReview, type Review } from '../../services/reviewService';
 
 interface ProductReviewsProps {
   productId: string;
   text: ProductText;
-  onNewReview?: (review: Review) => void;
+  reviews: Review[];
+  onReviewsChange: (reviews: Review[]) => void;
 }
+
+const errorStatus = (error: unknown): number | undefined =>
+  (error as { response?: { status?: number } })?.response?.status;
 
 const StarPicker = ({ value, onChange }: { value: number; onChange: (n: number) => void }) => {
   const [hovered, setHovered] = useState(0);
@@ -43,7 +47,7 @@ const formatAuthor = (fullName: string): string => {
 const ReviewForm = ({
   text, rating, setRating, reviewTitle, setReviewTitle,
   reviewText, setReviewText, photos, setPhotos,
-  onSubmit, submitLabel, fileInputRef, handlePhotos,
+  onSubmit, submitLabel, fileInputRef, handlePhotos, submitting, error,
 }: {
   text: ProductText; rating: number; setRating: (n: number) => void;
   reviewTitle: string; setReviewTitle: (s: string) => void;
@@ -52,6 +56,7 @@ const ReviewForm = ({
   onSubmit: (e: React.FormEvent) => void; submitLabel: string;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   handlePhotos: (f: FileList | null) => void;
+  submitting: boolean; error: string | null;
 }) => (
   <form className="rv-form" onSubmit={onSubmit} noValidate>
     <div className="rv-form__field">
@@ -90,15 +95,16 @@ const ReviewForm = ({
       <input ref={fileInputRef} type="file" accept="image/*" multiple className="rv-file-hidden"
         onChange={(e) => handlePhotos(e.target.files)} />
     </div>
-    <button type="submit" className="rv-form__submit" disabled={!rating || !reviewText.trim()}>
+    {error && <p className="rv-form__error" aria-live="polite">{error}</p>}
+    <button type="submit" className="rv-form__submit" disabled={!rating || !reviewText.trim() || submitting}>
       {submitLabel}
     </button>
   </form>
 );
 
-const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) => {
+const ProductReviews = ({ productId, text, reviews, onReviewsChange }: ProductReviewsProps) => {
   const { user, isAuthenticated } = useAuth();
-  const [reviews, setReviews] = useState<Review[]>(() => loadReviews(productId));
+
   const [page, setPage] = useState(1);
   const [filterRating, setFilterRating] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -112,6 +118,8 @@ const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) =
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewText, setReviewText] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [editRating, setEditRating] = useState(0);
@@ -154,25 +162,34 @@ const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) =
     });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!rating || !reviewText.trim()) return;
-    const newReview = saveReview(productId, {
-      author: formatAuthor(user?.name ?? 'Anonymous'),
-      userId: user?.id,
-      rating,
-      title: reviewTitle.trim() || undefined,
-      text: reviewText.trim(),
-      photos: photos.length > 0 ? photos : undefined,
-    });
-    setReviews((prev) => [...prev, newReview]);
-    onNewReview?.(newReview);
-    setRating(0); setReviewTitle(''); setReviewText(''); setPhotos([]);
-    setFormOpen(false); setSubmitted(true); setPage(1);
-    setTimeout(() => setSubmitted(false), 4000);
+    if (!rating || !reviewText.trim() || !user?.id || submitting) return;
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      const newReview = await createReview({
+        userId: user.id,
+        productId,
+        authorName: formatAuthor(user.name || 'Anonymous'),
+        rating,
+        title: reviewTitle.trim() || undefined,
+        text: reviewText.trim(),
+        photos: photos.length > 0 ? photos : undefined,
+      });
+      onReviewsChange([...reviews, newReview]);
+      setRating(0); setReviewTitle(''); setReviewText(''); setPhotos([]);
+      setFormOpen(false); setSubmitted(true); setPage(1);
+      setTimeout(() => setSubmitted(false), 4000);
+    } catch (error) {
+      setFormError(errorStatus(error) === 409 ? text.reviewDuplicate : text.reviewError);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const openEdit = (r: Review) => {
+    setFormError(null);
     setEditingReview(r);
     setEditRating(r.rating);
     setEditTitle(r.title ?? '');
@@ -180,27 +197,39 @@ const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) =
     setEditPhotos(r.photos ?? []);
   };
 
-  const handleEditSubmit = (e: React.FormEvent) => {
+  const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingReview || !editRating || !editText.trim()) return;
-    const updates = {
-      rating: editRating,
-      title: editTitle.trim() || undefined,
-      text: editText.trim(),
-      photos: editPhotos.length > 0 ? editPhotos : undefined,
-    };
-    updateUserReview(productId, editingReview.id, updates);
-    setReviews((prev) => prev.map((r) => r.id === editingReview.id ? { ...r, ...updates } : r));
-    setEditingReview(null);
+    if (!editingReview || !editRating || !editText.trim() || submitting) return;
+    setSubmitting(true);
+    setFormError(null);
+    try {
+      const updated = await updateReview(editingReview.id, {
+        rating: editRating,
+        title: editTitle.trim() || undefined,
+        text: editText.trim(),
+        photos: editPhotos.length > 0 ? editPhotos : undefined,
+      });
+      onReviewsChange(reviews.map((r) => (r.id === editingReview.id ? updated : r)));
+      setEditingReview(null);
+    } catch {
+      setFormError(text.reviewError);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const confirmDelete = (reviewId: string) => {
-    deleteUserReview(productId, reviewId);
-    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+  const confirmDelete = async (reviewId: string) => {
+    try {
+      await deleteReview(reviewId);
+      onReviewsChange(reviews.filter((r) => r.id !== reviewId));
+    } catch {
+      /* keep the review in the list if the delete failed */
+    }
     setPendingDelete(null);
   };
 
-  const isOwn = (r: Review) => user?.id && r.userId === user.id;
+  const isOwn = (r: Review) => Boolean(user?.id && r.userId === user.id);
+  const hasOwnReview = reviews.some(isOwn);
 
   return (
     <section id="reviews" className="rv-section" aria-labelledby="reviews-heading">
@@ -209,10 +238,17 @@ const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) =
         <div className="rv-header__left">
           <h2 id="reviews-heading" className="rv-title">{text.reviewsTitle}</h2>
         </div>
-        {isAuthenticated && !formOpen && !submitted && (
-          <button type="button" className="rv-write-btn" onClick={() => setFormOpen(true)}>
+        {isAuthenticated && !hasOwnReview && !formOpen && !submitted && (
+          <button
+            type="button"
+            className="rv-write-btn"
+            onClick={() => { setFormError(null); setFormOpen(true); }}
+          >
             {text.writeReviewTitle}
           </button>
+        )}
+        {isAuthenticated && hasOwnReview && (
+          <p className="rv-login-hint">{text.reviewAlreadyReviewed}</p>
         )}
         {!isAuthenticated && (
           <p className="rv-login-hint"><Link to="/login">{text.reviewLoginPrompt}</Link></p>
@@ -255,7 +291,13 @@ const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) =
               {visibleReviews.map((r) => (
                 <li key={r.id} className="rv-card">
                   <div className="rv-card__top">
-                    <div className="rv-card__avatar">{r.author.charAt(0).toUpperCase()}</div>
+                    <div className="rv-card__avatar">
+                      {r.authorAvatar ? (
+                        <img src={r.authorAvatar} alt="" className="rv-card__avatar-img" />
+                      ) : (
+                        r.author.charAt(0).toUpperCase()
+                      )}
+                    </div>
                     <div className="rv-card__meta">
                       <span className="rv-card__author">{r.author}</span>
                       <span className="rv-card__date">{formatDate(r.date)}</span>
@@ -322,11 +364,11 @@ const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) =
 
       {/* ── New review modal ── */}
       {formOpen && (
-        <div className="rv-modal-backdrop" onClick={() => setFormOpen(false)}>
+        <div className="rv-modal-backdrop" onClick={() => { setFormOpen(false); setFormError(null); }}>
           <div className="rv-modal" role="dialog" aria-modal="true" aria-labelledby="rv-modal-title" onClick={(e) => e.stopPropagation()}>
             <div className="rv-modal__header">
               <h3 id="rv-modal-title" className="rv-modal__title">{text.writeReviewTitle}</h3>
-              <button type="button" className="rv-modal__close" onClick={() => setFormOpen(false)} aria-label="Close">✕</button>
+              <button type="button" className="rv-modal__close" onClick={() => { setFormOpen(false); setFormError(null); }} aria-label="Close">✕</button>
             </div>
             <ReviewForm text={text} rating={rating} setRating={setRating}
               reviewTitle={reviewTitle} setReviewTitle={setReviewTitle}
@@ -334,18 +376,19 @@ const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) =
               photos={photos} setPhotos={setPhotos}
               onSubmit={handleSubmit} submitLabel={text.reviewSubmit}
               fileInputRef={fileInputRef}
-              handlePhotos={(f) => handlePhotos(f, setPhotos, photos)} />
+              handlePhotos={(f) => handlePhotos(f, setPhotos, photos)}
+              submitting={submitting} error={formError} />
           </div>
         </div>
       )}
 
       {/* ── Edit review modal ── */}
       {editingReview && (
-        <div className="rv-modal-backdrop" onClick={() => setEditingReview(null)}>
+        <div className="rv-modal-backdrop" onClick={() => { setEditingReview(null); setFormError(null); }}>
           <div className="rv-modal" role="dialog" aria-modal="true" aria-labelledby="rv-edit-title" onClick={(e) => e.stopPropagation()}>
             <div className="rv-modal__header">
               <h3 id="rv-edit-title" className="rv-modal__title">{text.reviewEdit}</h3>
-              <button type="button" className="rv-modal__close" onClick={() => setEditingReview(null)} aria-label="Close">✕</button>
+              <button type="button" className="rv-modal__close" onClick={() => { setEditingReview(null); setFormError(null); }} aria-label="Close">✕</button>
             </div>
             <ReviewForm text={text} rating={editRating} setRating={setEditRating}
               reviewTitle={editTitle} setReviewTitle={setEditTitle}
@@ -353,7 +396,8 @@ const ProductReviews = ({ productId, text, onNewReview }: ProductReviewsProps) =
               photos={editPhotos} setPhotos={setEditPhotos}
               onSubmit={handleEditSubmit} submitLabel={text.reviewSaveEdit}
               fileInputRef={editFileRef}
-              handlePhotos={(f) => handlePhotos(f, setEditPhotos, editPhotos)} />
+              handlePhotos={(f) => handlePhotos(f, setEditPhotos, editPhotos)}
+              submitting={submitting} error={formError} />
           </div>
         </div>
       )}

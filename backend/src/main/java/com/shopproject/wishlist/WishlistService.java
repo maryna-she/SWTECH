@@ -9,13 +9,16 @@ package com.shopproject.wishlist;
 
 import com.shopproject.exception.ResourceAlreadyExistsException;
 import com.shopproject.exception.ResourceNotFoundException;
+import com.shopproject.products.ProductEntity;
 import com.shopproject.products.ProductsRepository;
 import com.shopproject.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class WishlistService {
@@ -50,8 +53,24 @@ public class WishlistService {
 
     @Transactional(readOnly = true)
     public List<WishlistItem> getUserWishlist(UUID userId) {
-        return wishlistRepository.findAllByUserId(userId)
-                .stream()
+        List<WishlistItemEntity> items = wishlistRepository.findAllByUserId(userId);
+
+        List<UUID> productIds = items.stream()
+                .map(WishlistItemEntity::getProductId)
+                .toList();
+        if (productIds.isEmpty()) {
+            return List.of();
+        }
+
+        // Verwaiste Einträge (Produkt existiert nicht mehr) nur aus der Antwort ausblenden,
+        // ohne den Datenbestand zu verändern. So zählt der Wunschlisten-Zähler nur, was
+        // tatsächlich angezeigt werden kann, ohne dass gespeicherte Einträge gelöscht werden.
+        Set<UUID> existingProductIds = productsRepository.findAllById(productIds).stream()
+                .map(ProductEntity::getId)
+                .collect(Collectors.toSet());
+
+        return items.stream()
+                .filter(item -> existingProductIds.contains(item.getProductId()))
                 .map(mapper::toDomain)
                 .toList();
     }

@@ -54,8 +54,10 @@ export interface AccountText {
   returnStatusRequested: string;
   returnStatusPending: string;
   returnStatusCompleted: string;
+  returnExpired: string;
 
   securityLabel: string;
+  adminLabel: string;
   logoutTitle: string;
   logoutText: string;
   logout: string;
@@ -127,8 +129,10 @@ export const accountEn: AccountText = {
   returnStatusRequested: 'Return requested',
   returnStatusPending: 'Return pending',
   returnStatusCompleted: 'Return completed',
+  returnExpired: 'Return period expired (30 days)',
 
   securityLabel: 'Account',
+  adminLabel: 'Admin · Products',
   logoutTitle: 'Sign out',
   logoutText: 'End your session on this device.',
   logout: 'Log out',

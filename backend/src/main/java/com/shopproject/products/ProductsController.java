@@ -122,4 +122,19 @@ public class ProductsController {
 
         return ResponseEntity.ok(updatedProduct);
     }
+
+    @Operation(
+            summary = "Produkt löschen",
+            description = "Löscht ein Produkt. Nur Administratoren dürfen diesen Endpunkt verwenden. "
+                    + "Produkte, die bereits in Bestellungen verwendet werden, können nicht gelöscht werden."
+    )
+    @DeleteMapping(path = "/{id}")
+    public ResponseEntity<Void> deleteProduct(
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authHeader,
+            @PathVariable UUID id
+    ) {
+        log.info("Called deleteProduct: id=" + id);
+        productsService.deleteProduct(authHeader, id);
+        return ResponseEntity.noContent().build();
+    }
 }

@@ -13,18 +13,11 @@ export const useProductCatalog = () => {
       .then((backendProducts) => {
         if (!isMounted) return;
 
-        // Merge backend UUIDs into the static product list so cart operations
-        // use the correct server-side IDs. Static data is always the display source.
-        const merged = staticProducts.map((staticProduct) => {
-          const backendMatch = backendProducts.find(
-            (b) => b.title.en === staticProduct.title.en,
-          );
-          return backendMatch
-            ? { ...staticProduct, id: backendMatch.id }
-            : staticProduct;
-        });
-
-        setCatalog(merged);
+        // The backend is the source of truth for what's in the shop. getProducts()
+        // already enriches known products with static display copy (images,
+        // categories) and falls back to a generic card for admin-created ones,
+        // so any product added via the admin panel shows up here too.
+        setCatalog(backendProducts);
       })
       .catch(() => {
         /* keep static fallback already in state */

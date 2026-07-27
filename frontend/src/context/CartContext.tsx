@@ -45,22 +45,30 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
 
     let isMounted = true;
 
-    getCart(userId)
-      .then((backendItems) => {
-        if (!isMounted) return;
-        // If backend cart is empty but local cart has items, keep the local cart
-        // (happens when user added items as guest before logging in)
-        if (backendItems.length === 0) {
-          const localItems = readStoredCart();
-          if (localItems.length > 0) return;
+    // On login, merge the guest cart (localStorage) into the server cart, then use
+    // the server as the source of truth. Guest items the server doesn't have yet are
+    // pushed up; this is idempotent, so a page reload won't duplicate anything.
+    (async () => {
+      try {
+        const backendItems = await getCart(userId);
+        const backendIds = new Set(backendItems.map((item) => item.productId));
+        const toPush = readStoredCart().filter(
+          (item) => item.quantity > 0 && !backendIds.has(item.productId),
+        );
+
+        if (toPush.length > 0) {
+          await Promise.all(
+            toPush.map((item) => setCartItemQuantity(userId, item.productId, item.quantity)),
+          );
+          const merged = await getCart(userId);
+          if (isMounted) saveItems(merged);
+        } else if (isMounted) {
+          saveItems(backendItems);
         }
-        saveItems(backendItems);
-      })
-      .catch(() => {
-        if (isMounted) {
-          setItems(readStoredCart());
-        }
-      });
+      } catch {
+        if (isMounted) setItems(readStoredCart());
+      }
+    })();
 
     return () => {
       isMounted = false;

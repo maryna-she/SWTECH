@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useCart } from '../../context/useCart';
 import { useWishlist } from '../../context/useWishlist';
@@ -12,7 +12,7 @@ import ProductReviews from './ProductReviews';
 import { productsDe } from './products.de';
 import { productsEn } from './products.en';
 import { useProductCatalog } from './useProductCatalog';
-import { loadReviews, type Review } from './reviewsData';
+import { getProductReviews, type Review } from '../../services/reviewService';
 import HeartIcon from '../../components/icons/HeartIcon';
 import './ProductDetailPage.css';
 
@@ -49,9 +49,24 @@ const ProductDetailPage = () => {
   const product = products.find((c) => c.id === productId);
   const { addItem } = useCart();
   const { toggleItem, isInWishlist } = useWishlist();
-  const [reviewList, setReviewList] = useState<Review[]>(() =>
-    productId ? loadReviews(productId) : []
-  );
+  // Reviews are owned here (single source of truth) and shared with the reviews
+  // section below, so the header rating stays in sync with adds/edits/deletes.
+  const [reviewList, setReviewList] = useState<Review[]>([]);
+
+  useEffect(() => {
+    if (!productId) return;
+    let active = true;
+    getProductReviews(productId)
+      .then((list) => {
+        if (active) setReviewList(list);
+      })
+      .catch(() => {
+        if (active) setReviewList([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [productId]);
 
   if (!product && !isLoading) {
     return (
@@ -80,8 +95,6 @@ const ProductDetailPage = () => {
     : 0;
   const avgDisplay = hasReviews ? avgRating.toFixed(1) : '0.0';
   const starFillWidth = `${(avgRating / 5) * 100}%`;
-
-  const handleNewReview = (review: Review) => setReviewList((prev) => [...prev, review]);
 
   const handleAddToCart = () => {
     addItem(product.id);
@@ -196,7 +209,12 @@ const ProductDetailPage = () => {
         </div>
 
         {/* ── Reviews ── */}
-        <ProductReviews productId={product.id} text={text} onNewReview={handleNewReview} />
+        <ProductReviews
+          productId={product.id}
+          text={text}
+          reviews={reviewList}
+          onReviewsChange={setReviewList}
+        />
 
         {/* ── Related products ── */}
         {related.length > 0 && (

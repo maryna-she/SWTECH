@@ -9,7 +9,15 @@ const toUser = (user: BackendUser): User => ({
   email: user.email,
   name: [user.firstName, user.lastName].filter(Boolean).join(' '),
   role: user.role,
+  avatarUrl: user.avatarUrl ?? null,
 });
+
+// Saves the profile photo (data URL) on the server and returns the updated user.
+export const setAvatar = (avatar: string): Promise<User> =>
+  API.put('/auth/users/me/avatar', { avatar }).then((res) => toUser(res.data as BackendUser));
+
+export const removeAvatar = (): Promise<User> =>
+  API.delete('/auth/users/me/avatar').then((res) => toUser(res.data as BackendUser));
 
 export const getCurrentUser = (): Promise<User> =>
   API.get('/auth/users/me').then((res) => toUser(res.data as BackendUser));

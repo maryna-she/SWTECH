@@ -32,4 +32,6 @@ public interface ProductsRepository extends JpaRepository<ProductEntity, UUID> {
             @Param("name") String name,
             Pageable pageable
     );
+
+    boolean existsByName(String name);
 }

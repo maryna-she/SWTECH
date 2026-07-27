@@ -1,23 +1,20 @@
 import type { CSSProperties, ReactElement } from 'react';
 import { PRICE_MAX, type ProductCategoryFilter } from './productCatalogFilters';
+import type { ProductCategory } from './products';
 import type { ProductText } from './products.en';
 import './ProductSidebar.css';
 
 interface ProductSidebarProps {
   text: ProductText;
-  activeCategory: ProductCategoryFilter;
+  activeCategories: ProductCategory[];
   counts: Record<ProductCategoryFilter, number>;
   priceMax: number;
-  minRating: number;
-  onCategoryChange: (cat: ProductCategoryFilter) => void;
+  onToggleCategory: (cat: ProductCategoryFilter) => void;
   onPriceMaxChange: (max: number) => void;
-  onMinRatingChange: (min: number) => void;
   onReset: () => void;
 }
 
 const collections: ProductCategoryFilter[] = ['all', 'hiking', 'camping', 'surfing', 'clothing', 'footwear'];
-
-const RATING_OPTIONS = [0, 4.5, 4.7, 4.9] as const;
 
 const AllIcon = () => (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -72,17 +69,15 @@ const categoryIcons: Record<ProductCategoryFilter, () => ReactElement> = {
 
 const ProductSidebar = ({
   text,
-  activeCategory,
+  activeCategories,
   counts,
   priceMax,
-  minRating,
-  onCategoryChange,
+  onToggleCategory,
   onPriceMaxChange,
-  onMinRatingChange,
   onReset,
 }: ProductSidebarProps) => {
   const hasActiveFilters =
-    activeCategory !== 'all' || priceMax < PRICE_MAX || minRating > 0;
+    activeCategories.length > 0 || priceMax < PRICE_MAX;
 
   const trackPct = Math.round((priceMax / PRICE_MAX) * 100);
   const trackStyle: CSSProperties = {
@@ -98,13 +93,14 @@ const ProductSidebar = ({
           {collections.map((cat) => {
             const label = cat === 'all' ? text.allCategories : text.categories[cat];
             const Icon = categoryIcons[cat];
-            const isActive = activeCategory === cat;
+            const isActive =
+              cat === 'all' ? activeCategories.length === 0 : activeCategories.includes(cat);
             return (
               <li key={cat}>
                 <button
                   type="button"
                   className={`sidebar-cat-btn${isActive ? ' is-active' : ''}`}
-                  onClick={() => onCategoryChange(cat)}
+                  onClick={() => onToggleCategory(cat)}
                   aria-pressed={isActive}
                 >
                   <span className="sidebar-cat-btn__icon"><Icon /></span>
@@ -138,30 +134,6 @@ const ProductSidebar = ({
           <span>0 EUR</span>
           <span>{PRICE_MAX} EUR</span>
         </div>
-      </div>
-
-      {/* ── Min rating ──────────────────── */}
-      <div className="sidebar-section">
-        <p className="sidebar-section__label">{text.ratingLabel}</p>
-        <ul className="sidebar-rating-list" role="list">
-          {RATING_OPTIONS.map((rating) => {
-            const isActive = minRating === rating;
-            const label = rating === 0 ? text.ratingAny : `★ ${rating}+`;
-            return (
-              <li key={rating}>
-                <button
-                  type="button"
-                  className={`sidebar-rating-btn${isActive ? ' is-active' : ''}`}
-                  onClick={() => onMinRatingChange(rating)}
-                  aria-pressed={isActive}
-                >
-                  <span className="sidebar-rating-btn__dot" />
-                  {label}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
       </div>
 
       {/* ── Reset ───────────────────────── */}

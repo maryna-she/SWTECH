@@ -33,8 +33,6 @@ export const productsDe: ProductText = {
   priceLabel: 'Preis',
   priceUpTo: (max) => `Bis ${max} EUR`,
   priceAny: 'Beliebiger Preis',
-  ratingLabel: 'Bewertung',
-  ratingAny: 'Beliebig',
   resetFilters: 'Filter zurücksetzen',
   detailsLabel: 'Ausstattung',
   backToProducts: 'Zurück zu Produkten',
@@ -66,6 +64,9 @@ export const productsDe: ProductText = {
   reviewDeleteConfirm: 'Diese Bewertung löschen?',
   reviewDeleteCancel: 'Abbrechen',
   reviewSaveEdit: 'Änderungen speichern',
+  reviewError: 'Bewertung konnte nicht gespeichert werden. Bitte versuche es erneut.',
+  reviewDuplicate: 'Du hast dieses Produkt bereits bewertet.',
+  reviewAlreadyReviewed: 'Du hast dieses Produkt bereits bewertet.',
   categories: {
     hiking: 'Hiking',
     camping: 'Camping',
