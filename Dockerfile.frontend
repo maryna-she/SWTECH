@@ -1,23 +1,16 @@
-# ── Stufe 1: Abhängigkeiten installieren ──────────────────────────────────────
-FROM node:22-alpine AS deps
+# ── Frontend: Vite Dev-Server im Container ────────────────────────────────────
+FROM node:22-alpine
 
 WORKDIR /app
 
-# Nur package.json zuerst kopieren → Layer-Cache für npm install
-COPY frontend/package.json ./
+# Nur Manifeste zuerst kopieren → Layer-Cache für npm install
+COPY frontend/package.json frontend/package-lock.json ./
 RUN npm install
 
-# ── Stufe 2: Entwicklungsserver ───────────────────────────────────────────────
-FROM node:22-alpine AS dev
+# Quellcode kopieren (node_modules via .dockerignore ausgeschlossen)
+COPY frontend/ ./
 
-WORKDIR /app
+EXPOSE 5173
 
-# Installierte node_modules aus deps-Stufe übernehmen
-COPY --from=deps /app/node_modules ./node_modules
-
-# Quellcode kopieren (kein Bind-Mount)
-COPY frontend/my-react-app/ ./
-
-EXPOSE 3000
-
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "3000"]
+# Vite-Dev-Server, im Container über 0.0.0.0 erreichbar
+CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
