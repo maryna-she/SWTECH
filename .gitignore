@@ -13,3 +13,6 @@ target/
 *.iws
 *.iml
 *.ipr
+
+### Claude Code ###
+.claude/
