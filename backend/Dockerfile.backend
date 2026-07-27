@@ -6,6 +6,8 @@ WORKDIR /workspace
 # Maven Wrapper und pom.xml zuerst → Dependency-Cache
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
+# Windows-Zeilenenden (CRLF) im Wrapper entfernen und ausführbar machen
+RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 RUN ./mvnw dependency:go-offline -B
 
 # Quellcode kopieren und JAR bauen (Tests überspringen im Image-Build)

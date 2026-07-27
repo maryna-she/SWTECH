@@ -1,0 +1,6 @@
+# Nicht in den Docker-Build-Context kopieren
+**/node_modules
+**/dist
+**/target
+**/.git
+**/*.log
