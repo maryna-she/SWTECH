@@ -6,141 +6,152 @@ Eine maßgeschneiderte E-Commerce-Plattform, entwickelt im Rahmen des Moduls **S
 
 ## Tech Stack
 
-| Bereich  | Technologie               |
-|----------|---------------------------|
-| Backend  | Java 21 + Spring Boot 3.x |
-| Frontend | React 18 + TypeScript     |
-| Datenbank| PostgreSQL                |
-| API      | REST (JSON)  (maybe?)     |
-| Auth     | Spring Security + JWT (maybe?)    |
+| Bereich         | Technologie / Framework | Details & Bibliotheken |
+| :-------------- | :---------------------- | :--------------------- |
+| **Backend** | Java 21 + Spring Boot 3.x | Spring WebMVC, Spring Data JPA, Spring Security |
+| **Frontend** | React + TypeScript      | Vite (`@vitejs/plugin-react`), `react-router-dom`, `axios` |
+| **Datenbank** | MySQL 8.x               | JPA / Hibernate (`mysql-connector-j`, `ddl-auto: update`) |
+| **API** | REST (JSON)             | Dokumentation via OpenAPI 3.1 (`springdoc-openapi`) |
+| **Auth** | Spring Security + JWT   | `io.jsonwebtoken` (Stateless REST Authentication) |
+| **Infrastruktur**| Docker                  | Docker Compose (Healthchecks & Service-Abhängigkeiten) |
 
 ---
 
 ## Pflichtfunktionen (Mindestanforderungen)
 
-Folgende Features **müssen** vollständig implementiert und testbar sein:
+Folgende Features sind vollständig im Backend und Frontend implementiert:
 
 ### 1. Kundenkonto registrieren (Selbstregistrierung)
 - Registrierungsformular im Frontend (Name, E-Mail, Passwort)
-- Validierung der Eingaben (Frontend + Backend)
-- Passwort-Hashing (BCrypt)
-- Speicherung des Nutzers in der Datenbank
-- Eindeutige E-Mail-Prüfung
+- Validierung der Eingaben (Frontend- & Backend-Validierung via Jakarta Bean Validation)
+- Passwort-Hashing
+- Eindeutigkeitsprüfung von E-Mail-Adressen in der MySQL-Datenbank
 
 ### 2. Authentifizierung & Autorisierung
-- Login mit E-Mail + Passwort
-- JWT-Token-Ausgabe bei erfolgreichem Login
-- Logout (Token client-seitig entfernen)
-- Rollenbasierte Zugriffskontrolle: `CUSTOMER`, `ADMIN`
-- Geschützte API-Endpunkte (nur mit gültigem Token zugänglich)
+- Login per E-Mail und Passwort mit JWT-Token-Generierung
+- Client-seitige Token-Speicherung und automatische Übermittlung per `Authorization: Bearer <Token>` Header
+- Rollenbasierte Zugriffskontrolle (`CUSTOMER`, `ADMIN`)
+- Schutz sensibler REST-Endpunkte über Spring Security Filter Chains
 
-### 3. Bestellung aufgeben
-- Produktliste anzeigen
-- Warenkorb: Produkte hinzufügen / entfernen / Menge ändern
-- Checkout-Prozess mit Bestellbestätigung
-- Bestellung wird in der Datenbank gespeichert (Status, Timestamp, Positionen)
+### 3. Warenkorb & Checkout-Prozess
+- Interaktiver Warenkorb: Hinzufügen, Entfernen und Anpassen von Produktmengen
+- Mehrstufiger Checkout-Prozess (Initialisierung, Lieferadresse, Zahlungsinformationen)
+- Transaktionale Bestellabwicklung im Backend (`@Transactional`) inklusive automatischer Lagerbestandsaktualisierung und Warenkorbleerung
 
-### 4. Bestellhistorie einsehen
-- Eingeloggter Kunde sieht seine vergangenen Bestellungen
-- Anzeige von: Bestelldatum, Positionen, Gesamtpreis, Status
-- API gibt nur Bestellungen des authentifizierten Nutzers zurück
+### 4. Bestellhistorie
+- Kundenspezifische Einsicht aller vergangenen Bestellungen
+- Aufschlüsselung nach Bestelldatum, Positionen, Gesamtbetrag und aktuellem Status
 
-### 5. Rücksendung anfordern
-- Kunde kann eine Bestellung zur Rücksendung markieren
-- Rücksendeanfrage wird mit Status (`REQUESTED`, `APPROVED`, `REJECTED`) gespeichert
-- Admin kann Rücksendungen einsehen und den Status ändern
+### 5. Rücksendungsabwicklung (Returns)
+- Anforderung von Rücksendungen durch den Kunden für bestehende Bestellungen
+- Statusverwaltung (`REQUESTED`, `APPROVED`, `REJECTED`) mit administrativer Freigabe
 
 ---
 
-## Projektstruktur (geplant)
+## Projektstruktur
 
-```
-/
-├── backend/                        # Spring Boot Projekt
+```text
+.
+├── backend/                        # Spring Boot Anwendung
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── java/com/shopproject/
-│   │   │   │   ├── auth/           # Login, JWT, Security Config
-│   │   │   │   ├── user/           # User Entity, Service, Controller
-│   │   │   │   ├── product/        # Produkt Entity, Service, Controller
-│   │   │   │   ├── order/          # Bestellung Entity, Service, Controller
-│   │   │   │   └── returns/        # Rücksendung Entity, Service, Controller
+│   │   │   │   ├── auth/           # Authentifizierung & JWT Security Config
+│   │   │   │   ├── cart/           # Warenkorb (Controller, Service, Entity, Repository)
+│   │   │   │   ├── order/          # Bestellverwaltung & Historie
+│   │   │   │   ├── products/       # Produktkatalog & Lagerbestand
+│   │   │   │   ├── returns/        # Rücksendeabwicklung
+│   │   │   │   ├── review/         # Produktbewertungen
+│   │   │   │   ├── security/       # Sicherheitskonfigurationen
+│   │   │   │   ├── user/           # Benutzer- & Profilverwaltung
+│   │   │   │   ├── wishlist/       # Wunschliste
+│   │   │   │   └── exception/      # Globaler ExceptionHandler (@ControllerAdvice)
 │   │   │   └── resources/
-│   │   │       └── application.yml # DB-Config, Server-Port etc.
-│   │   └── test/                   # Unit- & Integrationstests
+│   │   │       └── application.yml # Konfiguration (MySQL, JWT Secrets, Hibernate)
+│   │   └── test/                   # Unit- & Integrationstests (JUnit 5, Mockito)
+│   ├── Dockerfile.backend          # Docker Image für das Backend
+│   ├── compose.yml                 # Docker Compose (Entwicklung)
+│   ├── compose.prod.yml            # Docker Compose (Produktion)
 │   └── pom.xml
 │
-├── frontend/                       # React + TypeScript Projekt
+├── frontend/                       # React + TypeScript (Vite Build)
 │   ├── src/
+│   │   ├── assets/                 # Statische Ressourcen (Bilder, Icons, etc.)
 │   │   ├── components/             # Wiederverwendbare UI-Komponenten
-│   │   ├── pages/                  # Seiten (Login, Register, Shop, Orders, …)
-│   │   ├── services/               # API-Calls (axios)
-│   │   ├── context/                # Auth-Context (JWT verwalten)
-│   │   └── types/                  # TypeScript Interfaces & Types
+│   │   ├── context/                # AuthContext & State Management
+│   │   ├── pages/                  # Views (Shop, Cart, Checkout, Profile, Orders)
+│   │   ├── services/               # API-Clients (axios-Instanzen & Endpunkte)
+│   │   ├── styles/                 # Globale CSS / SCSS Styles
+│   │   └── types/                  # TypeScript Interfaces & DTO-Typen
+│   ├── Dockerfile.frontend         # Docker Image für das Frontend
 │   ├── package.json
-│   └── tsconfig.json
+│   └── vite.config.ts
 │
-├── docs/                           # L01 Pflichtenheft + L02 Technische Doku (PDF)
+├── docs/                           # Dokumentation & Pflichtenheft (PDFs)
 └── README.md
+
 ```
 
 ---
 
 ## Datenbank – Entitäten (Übersicht)
 
-```
-Customer       (id, email, password_hash, name, created_at, role)
-Product        (id, name, description, price, stock)
-Order          (id, customer_id, created_at, status, total_price)
-OrderItem      (id, order_id, product_id, quantity, unit_price)
-ReturnRequest  (id, order_id, customer_id, reason, status, created_at)
-```
+* **`UserEntity*`** / **`Customer`**: `id` (UUID), `email`, `password_hash`, `first_name`, `last_name`, `role`
+* **`ProductEntity`**: `id` (UUID), `name`, `description`, `price`, `stock`
+* **`CartEntity`** / **`CartItemEntity`**: `id`, `user_id`, `product_id`, `quantity`
+* **`ShopOrderEntity`**: `id` (UUID), `user_id`, `created_at`, `status`, `total_amount`
+* **`OrderItemEntity`**: `id`, `order_id`, `product_id`, `quantity`, `unit_price`
+* **`DeliveryAddressEntity`**: `id`, `user_id`, `street_house_number`, `postal_code`, `country`
+* **`ReturnEntity`**: `id`, `order_id`, `user_id`, `reason`, `status`, `created_at`
 
 ---
 
-## API-Endpunkte (Übersicht)
+## REST API-Dokumentation (OpenAPI / Swagger)
 
-### Auth
-| Methode | Endpunkt             | Beschreibung               |
-|---------|----------------------|----------------------------|
-| POST    | `/api/auth/register` | Neuen Kunden registrieren  |
-| POST    | `/api/auth/login`    | Login, JWT zurückgeben     |
+Die interaktive API-Dokumentation wird automatisch beim Start des Backends generiert:
 
-### Customers
-| Methode | Endpunkt            | Beschreibung           |
-|---------|---------------------|------------------------|
-| GET     | `/api/customers/me` | Eigenes Profil abrufen |
+* **Swagger UI:** `http://localhost:8080/swagger-ui.html`
+* **OpenAPI JSON Spec:** `http://localhost:8080/v3/api-docs`
 
-### Products
-| Methode | Endpunkt             | Beschreibung           |
-|---------|----------------------|------------------------|
-| GET     | `/api/products`      | Alle Produkte abrufen  |
-| GET     | `/api/products/{id}` | Einzelnes Produkt      |
+---
 
-### Orders
-| Methode | Endpunkt          | Beschreibung                          |
-|---------|-------------------|---------------------------------------|
-| POST    | `/api/orders`     | Neue Bestellung aufgeben              |
-| GET     | `/api/orders`     | Bestellhistorie des eingeloggten Nutzers |
-| GET     | `/api/orders/{id}`| Einzelne Bestellung abrufen           |
+## Lokales Setup & Inbetriebnahme
 
-### Returns
-| Methode | Endpunkt                   | Beschreibung                   |
-|---------|----------------------------|--------------------------------|
-| POST    | `/api/returns`             | Rücksendung anfordern          |
-| GET     | `/api/returns`             | Eigene Rücksendungen anzeigen  |
-| PATCH   | `/api/returns/{id}/status` | Status ändern (nur Admin)      |
+### Start via Docker Compose
+
+Voraussetzung: [Docker Desktop](https://www.docker.com/) ist installiert und läuft.
+
+1. Repository klonen und in die entsprechenden Verzeichnisse wechseln:
+```bash
+git clone <repository-url>
+cd SWTECH
+cd backend
+
+```
+
+
+2. Den produktiven Stack (MySQL, Backend, Frontend) via Docker Compose bauen und im Hintergrund starten:
+```bash
+docker-compose -f compose.prod.yml up --build -d
+
+```
+
+
+3. Die Dienste sind anschließend unter folgenden Adressen erreichbar:
+* **Frontend:** `http://localhost:5173`
+* **Backend API:** `http://localhost:8080`
+* **Swagger Doku:** `http://localhost:8080/swagger-ui.html`
+
+
 
 ---
 
 ## Testing
 
-- **Unit-Tests:** JUnit 5 + Mockito (Service-Schicht)
-- **Manuell:** Postman-Collection für alle API-Endpunkte
+* **Backend Unit- & Integrationstests:**
+```bash
+cd backend
+./mvnw test
+```
 
----
-
-## Lokales Setup
-
-TODO
----
+* **API Testing:** Manuell via Swagger UI oder Postman.
